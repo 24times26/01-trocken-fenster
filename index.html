@@ -62,6 +62,7 @@ select, .btn {
 #radarBox { margin-top: 10px; }
 #radar { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #0b1220; }
 #radarInfo { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+#sunnyInfo { margin: 8px 0 0; font-size: 14px; }
 .row input {
   flex: 1; min-width: 0; min-height: 44px; font: inherit; color: var(--text);
   background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px;
@@ -139,6 +140,11 @@ footer a { color: var(--accent); }
     </div>
   </section>
 
+  <section class="radarWrap">
+    <button id="btnSunny" type="button" class="btn">☀️ Nächster sonniger Ort</button>
+    <p id="sunnyInfo"></p>
+  </section>
+
   <section class="controls">
     <label for="thr">Trocken unter</label>
     <select id="thr">
@@ -169,7 +175,7 @@ const API_PLZ = 'https://api.zippopotam.us/';
 const API_RADAR = 'https://api.rainviewer.com/public/weather-maps.json';
 const TILE_HOST = 'https://tilecache.rainviewer.com';
 const SLOT = 900, SLOTS = 8, WINDOW_MIN = SLOTS * 15;
-const LS = { loc: 'tf.loc', thr: 'tf.threshold', cache: 'tf.cache', country: 'tf.country' };
+const LS = { loc: 'tf.loc', thr: 'tf.threshold', cache: 'tf.cache', country: 'tf.country', sunny: 'tf.sunny' };
 const params = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
 const statusEl = $('status'), subEl = $('sub'), barsEl = $('bars'), standEl = $('stand'),
@@ -492,6 +498,92 @@ async function drawRadarFrame() {
   const hh = String(d.getHours()).padStart(2, '0'), mi = String(d.getMinutes()).padStart(2, '0');
   $('radarInfo').textContent = `${hh}:${mi} Uhr · ${radarState.idx >= radarState.nowcastFrom ? 'Nowcast' : 'Radar'} · Bild ${radarState.idx + 1}/${radarState.frames.length}`;
 }
+
+const API_NOMINATIM = 'https://nominatim.openstreetmap.org/reverse';
+function compass(brg) {
+  const names = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+  return names[Math.round(brg / (Math.PI / 4)) % 8];
+}
+function gridAround(lat, lon) {
+  const pts = [{ lat, lon, dist: 0, dir: 'hier' }];
+  const rings = [8, 20, 40], dirs = 12;
+  const cosLat = Math.cos(lat * Math.PI / 180);
+  for (const r of rings) for (let i = 0; i < dirs; i++) {
+    const brg = i / dirs * 2 * Math.PI;
+    pts.push({
+      lat: lat + r / 111 * Math.cos(brg),
+      lon: lon + r / (111 * cosLat) * Math.sin(brg),
+      dist: r, dir: compass(brg)
+    });
+  }
+  return pts;
+}
+async function reverseName(lat, lon) {
+  const fallback = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+  try {
+    const r = await fetch(`${API_NOMINATIM}?format=jsonv2&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&zoom=10&accept-language=de`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const a = j.address || {};
+    return a.city || a.town || a.village || a.municipality || a.county || a.state || fallback;
+  } catch (e) { return fallback; }
+}
+function showSunny(s) {
+  const where = s.dist === 0 ? 'hier bei dir' : `${s.name} — ${Math.round(s.dist)} km ${s.dir}`;
+  const prefix = s.p2 < 0.2 ? '☀️ Sonnig/Trocken' : 'Am trockensten in der Nähe';
+  $('sunnyInfo').textContent = `${prefix}: ${where} · ${mmCH(s.p2)} mm in 2 h, ${Math.round(s.c2)} % Wolken`;
+}
+function readSunnyCache(lat, lon) {
+  try {
+    const c = JSON.parse(localStorage.getItem(LS.sunny));
+    if (c && c.ts && Date.now() - c.ts < 15 * 60 * 1000 && Math.abs(c.clat - lat) < 0.05 && Math.abs(c.clon - lon) < 0.05) return c;
+  } catch (e) { /* ignorieren */ }
+  return null;
+}
+async function findSunny() {
+  const info = $('sunnyInfo');
+  if (!state.lat && !state.demo) { info.textContent = 'Bitte zuerst einen Standort wählen.'; return; }
+  const lat0 = state.lat != null ? state.lat : 47.3769, lon0 = state.lon != null ? state.lon : 8.5417;
+  const cached = readSunnyCache(lat0, lon0);
+  if (cached) { showSunny(cached); return; }
+  info.textContent = 'Suche sonnigen Ort in der Nähe …';
+  try {
+    const pts = gridAround(lat0, lon0);
+    const u = new URL(API_FORECAST);
+    u.searchParams.set('latitude', pts.map(p => p.lat.toFixed(4)).join(','));
+    u.searchParams.set('longitude', pts.map(p => p.lon.toFixed(4)).join(','));
+    u.searchParams.set('hourly', 'precipitation,cloud_cover');
+    u.searchParams.set('timeformat', 'unixtime');
+    u.searchParams.set('timezone', 'auto');
+    u.searchParams.set('forecast_days', '1');
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const arr = await r.json();
+    const list = Array.isArray(arr) ? arr : [arr];
+    const nowLocal = Math.floor(Date.now() / 1000) + (list[0].utc_offset_seconds || 0);
+    const h0 = Math.floor(nowLocal / 3600) * 3600;
+    let best = null;
+    list.forEach((loc, i) => {
+      const t = (loc.hourly && loc.hourly.time) || [];
+      const pr = (loc.hourly && loc.hourly.precipitation) || [];
+      const cc = (loc.hourly && loc.hourly.cloud_cover) || [];
+      let idx = t.indexOf(h0);
+      if (idx < 0) idx = t.findIndex(x => x >= h0);
+      if (idx < 0) return;
+      const p2 = (Number(pr[idx]) || 0) + (Number(pr[idx + 1]) || 0);
+      const c2 = ((Number(cc[idx]) || 0) + (Number(cc[idx + 1]) || 0)) / 2;
+      const p = pts[i];
+      if (!best || p2 < best.p2 || (p2 === best.p2 && c2 < best.c2)) best = { lat: p.lat, lon: p.lon, dist: p.dist, dir: p.dir, p2, c2 };
+    });
+    if (!best) throw new Error('keine Daten');
+    best.name = await reverseName(best.lat, best.lon);
+    localStorage.setItem(LS.sunny, JSON.stringify({ ...best, clat: lat0, clon: lon0, ts: Date.now() }));
+    showSunny(best);
+  } catch (e) {
+    info.textContent = 'Suche fehlgeschlagen – prüfe die Verbindung.';
+  }
+}
+$('btnSunny').addEventListener('click', findSunny);
 
 function boot() {
   if (state.demo) { fetchForecast(); return; }

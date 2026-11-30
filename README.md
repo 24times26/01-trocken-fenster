@@ -18,6 +18,7 @@
 
 - [x] Ortssuche weltweit: Länder-Dropdown für PLZ (zippopotam.us) neben Open-Meteo Geocoding
 - [x] Radar-Karte: letzte ~2 h + Nowcast (RainViewer, weltweit, inkl. MeteoSchweiz-Radar)
+- [x] Nächster sonniger Ort: Raster um den Standort (8/20/40 km), Open-Meteo-Stundenwerte (Niederschlag + Wolken), Name via Nominatim
 - [ ] Weg-Modus: Start und Dauer eingeben → «passt» / «nimm den Schirm»
 - [ ] Gespeicherte Orte (Zuhause, Büro, Schule)
 - [ ] Schnee und Eisregen unterscheiden

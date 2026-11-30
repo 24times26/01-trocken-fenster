@@ -6,11 +6,11 @@
 
 ## MVP / PoC
 
-- [ ] Standort per Geolocation, Fallback: Ort suchen (Open-Meteo Geocoding)
-- [ ] Open-Meteo `minutely_15` Niederschlag für die nächsten 2 h
-- [ ] Balken in 15-Min-Schritten
-- [ ] Klartext: «Jetzt trocken bis 16:30» oder «Trocken ab 17:15 für 40 Min»
-- [ ] Schwelle für «trocken» einstellbar (Standard < 0.1 mm)
+- [x] Standort per Geolocation, Fallback: Ort suchen (Open-Meteo Geocoding)
+- [x] Open-Meteo `minutely_15` Niederschlag für die nächsten 2 h
+- [x] Balken in 15-Min-Schritten
+- [x] Klartext: «Jetzt trocken bis 16:30» oder «Trocken ab 17:15 für 40 Min»
+- [x] Schwelle für «trocken» einstellbar (Standard < 0.1 mm)
 
 **Fertig, wenn** Beim Öffnen ist innert 3 s klar, ob und wann es trocken ist.
 
@@ -35,8 +35,8 @@ Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Mode
 
 ## Log
 
-- Modell(e):
-- Aktive Prompting-Zeit:
-- Von Hand korrigiert:
-- Bester Prompt:
+- Modell(e): mistral-large-4-0 (via Vibe Code)
+- Aktive Prompting-Zeit: 1 Session
+- Von Hand korrigiert: nein
+- Bester Prompt: `PROMPT.md` unverändert
 - Link: https://24times26.github.io/01-trocken-fenster/

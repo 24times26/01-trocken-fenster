@@ -1,24 +1,371 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="Zeigt minutengenau, wann es auf deinem Weg trocken bleibt.">
 <title>Trocken-Fenster · Tür 1</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; color: #e2e8f0;
-         font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-  .logo { font-size: 72px; }
-  h1 { margin: 8px 0; }
-  p { max-width: 32rem; line-height: 1.5; color: #94a3b8; }
-  a { color: #fbbf24; }
+:root {
+  --bg: #0f172a; --panel: #1e293b; --line: #334155;
+  --text: #e2e8f0; --muted: #94a3b8;
+  --accent: #fbbf24; --dry: #34d399; --wet: #38bdf8; --err: #f87171;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 100vh; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex; justify-content: center; padding: 16px;
+}
+main { width: 100%; max-width: 480px; }
+header { text-align: center; margin-top: 8px; }
+.logo { font-size: 44px; line-height: 1; }
+h1 { font-size: 24px; margin: 6px 0 2px; }
+.loc { color: var(--muted); margin: 0 0 4px; font-size: 14px; }
+button { font: inherit; min-height: 44px; border-radius: 10px; cursor: pointer; }
+.link { background: none; border: none; color: var(--accent); text-decoration: underline; padding: 8px; }
+.status { font-size: clamp(20px, 6vw, 26px); font-weight: 700; line-height: 1.25; margin: 14px 0 4px; min-height: 1.25em; text-align: center; }
+.status.dry { color: var(--dry); }
+.status.wet { color: var(--accent); }
+.status.err { color: var(--err); }
+.sub { color: var(--muted); text-align: center; min-height: 1.2em; margin: 0 0 6px; font-size: 14px; }
+.bars { display: flex; gap: 6px; margin: 14px 0 4px; }
+.slot { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mm { height: 14px; font-size: 10px; color: var(--wet); white-space: nowrap; }
+.bar { width: 100%; height: 110px; background: rgba(148, 163, 184, .14); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+.slot.now .bar { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fill { width: 100%; height: 0; }
+.fill.dry { background: var(--dry); }
+.fill.wet { background: var(--wet); }
+.t { font-size: 11px; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin-top: 16px; }
+.controls label, .controls .unit { color: var(--muted); font-size: 14px; }
+select, .btn {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  padding: 0 14px; min-height: 44px; font: inherit; border-radius: 10px;
+}
+.btn:active, .result:active { transform: scale(.98); }
+.stand { text-align: center; color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+.error {
+  margin-top: 14px; background: rgba(248, 113, 113, .12); border: 1px solid var(--err);
+  color: var(--err); border-radius: 12px; padding: 12px; text-align: center;
+}
+.error button { margin-top: 8px; background: none; border: 1px solid var(--err); color: var(--err); padding: 0 16px; }
+.search { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.search p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.row { display: flex; gap: 8px; }
+.row input {
+  flex: 1; min-width: 0; min-height: 44px; font: inherit; color: var(--text);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px;
+}
+.results { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.result { width: 100%; text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--line); padding: 10px 12px; }
+.muted { color: var(--muted); font-size: 14px; }
+footer { margin-top: 20px; text-align: center; color: var(--muted); font-size: 12px; }
+footer a { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
-  <div class="logo">🌦️</div>
-  <h1>Trocken-Fenster</h1>
-  <p>Zeigt minutengenau, wann es auf deinem Weg trocken bleibt.</p>
-  <p>Tür 1 öffnet am 1. Dezember. · <a href="https://github.com/24times26/mng-overview">24times26</a></p>
+  <header>
+    <div class="logo" aria-hidden="true">🌦️</div>
+    <h1>Trocken-Fenster</h1>
+    <p class="loc"><span id="locLabel">–</span> <button id="btnChange" type="button" class="link">Ort wechseln</button></p>
+  </header>
+
+  <section id="searchPanel" class="search" hidden>
+    <p id="searchHint">Such deinen Ort:</p>
+    <div class="row">
+      <input id="q" type="search" placeholder="Ort suchen, z. B. Zürich" autocomplete="off" enterkeyhint="search" aria-label="Ort suchen">
+      <button id="btnGeo" type="button" class="btn">📍 Mein Standort</button>
+    </div>
+    <div id="results" class="results"></div>
+  </section>
+
+  <p id="status" class="status" aria-live="polite">Lade …</p>
+  <p id="sub" class="sub"></p>
+
+  <section id="bars" class="bars" aria-label="Niederschlag in 15-Minuten-Schritten für die nächsten 2 Stunden"></section>
+
+  <section class="controls">
+    <label for="thr">Trocken unter</label>
+    <select id="thr">
+      <option value="0.1">0,1 mm (Standard)</option>
+      <option value="0.2">0,2 mm</option>
+      <option value="0.5">0,5 mm</option>
+      <option value="1">1,0 mm</option>
+    </select>
+    <span class="unit">pro 15 Min</span>
+    <button id="btnRefresh" type="button" class="btn">Aktualisieren</button>
+  </section>
+
+  <p id="stand" class="stand"></p>
+  <div id="error" class="error" role="alert" hidden>
+    <span id="errorText"></span><br>
+    <button id="btnRetry" type="button">Erneut versuchen</button>
+  </div>
+
+  <footer>Daten: <a href="https://open-meteo.com/">Open-Meteo</a> · nur lokal gespeichert (localStorage)</footer>
+  <noscript><p class="error">Diese App braucht JavaScript.</p></noscript>
 </main>
+
+<script>
+'use strict';
+const API_FORECAST = 'https://api.open-meteo.com/v1/forecast';
+const API_GEO = 'https://geocoding-api.open-meteo.com/v1/search';
+const SLOT = 900, SLOTS = 8, WINDOW_MIN = SLOTS * 15;
+const LS = { loc: 'tf.loc', thr: 'tf.threshold', cache: 'tf.cache' };
+const params = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+const statusEl = $('status'), subEl = $('sub'), barsEl = $('bars'), standEl = $('stand'),
+      errEl = $('error'), errText = $('errorText'), panel = $('searchPanel'), hintEl = $('searchHint'),
+      qEl = $('q'), resultsEl = $('results'), locEl = $('locLabel'), thrEl = $('thr');
+
+const storedThr = parseFloat(localStorage.getItem(LS.thr));
+const state = {
+  lat: null, lon: null, name: null, offset: 0, slots: [],
+  demo: params.has('demo'),
+  threshold: isNaN(storedThr) ? 0.1 : storedThr
+};
+
+const fmt = t => {
+  const d = new Date(t * 1000);
+  return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+};
+const clockNow = () => {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+};
+const mmCH = v => Number(v).toLocaleString('de-CH');
+const distKm = (a, b, c, d) => Math.hypot((c - a) * 111, (d - b) * 111 * Math.cos(a * Math.PI / 180));
+
+function saveLoc() {
+  localStorage.setItem(LS.loc, JSON.stringify({ lat: state.lat, lon: state.lon, name: state.name }));
+}
+function getLoc() {
+  try { return JSON.parse(localStorage.getItem(LS.loc)); } catch (e) { return null; }
+}
+function showSearch(msg) {
+  panel.hidden = false;
+  if (msg) hintEl.textContent = msg;
+}
+function setHint(msg) { hintEl.textContent = msg; }
+function showError(msg) { errText.textContent = msg; errEl.hidden = false; }
+function clearError() { errEl.hidden = true; }
+
+function slotsFromJson(j) {
+  const times = (j.minutely_15 && j.minutely_15.time) || [];
+  const pr = (j.minutely_15 && j.minutely_15.precipitation) || [];
+  const nowLocal = Math.floor(Date.now() / 1000) + j.utc_offset_seconds;
+  const start0 = Math.floor(nowLocal / SLOT) * SLOT;
+  let idx = times.indexOf(start0);
+  if (idx < 0) idx = times.findIndex(t => t >= start0);
+  if (idx < 0 || idx >= times.length) throw new Error('keine Daten');
+  return {
+    offset: j.utc_offset_seconds,
+    slots: times.slice(idx, idx + SLOTS).map((t, i) => ({ start: t, end: t + SLOT, mm: Number(pr[idx + i]) || 0 }))
+  };
+}
+function demoSlots() {
+  const pattern = [0.5, 0.2, 0, 0, 0, 0, 0.4, 0.1];
+  const nowLocal = Math.floor(Date.now() / 1000) + state.offset;
+  const s0 = Math.floor(nowLocal / SLOT) * SLOT;
+  return pattern.map((mm, i) => ({ start: s0 + i * SLOT, end: s0 + (i + 1) * SLOT, mm }));
+}
+
+function klartext(s) {
+  if (!s.length) return { t: 'Keine Prognose verfügbar.', cls: 'err', sub: '' };
+  const dry = x => x.mm < state.threshold;
+  if (dry(s[0])) {
+    let n = 0;
+    while (n < s.length && dry(s[n])) n++;
+    if (n === s.length) return { t: `Jetzt trocken – die nächsten ${WINDOW_MIN / 60} Stunden.`, cls: 'dry', sub: '' };
+    return { t: `Jetzt trocken bis ${fmt(s[n - 1].end)}.`, cls: 'dry', sub: `Ab ${fmt(s[n].start)}: ${mmCH(s[n].mm)} mm Niederschlag` };
+  }
+  const i = s.findIndex(dry);
+  if (i < 0) return { t: `Kein trockenes Fenster in den nächsten ${WINDOW_MIN / 60} Stunden.`, cls: 'wet', sub: 'Nimm den Schirm mit.' };
+  let n = i;
+  while (n < s.length && dry(s[n])) n++;
+  const mins = (n - i) * 15;
+  const dur = mins === WINDOW_MIN ? `${WINDOW_MIN / 60} Stunden` : `${mins} Min`;
+  return { t: `Trocken ab ${fmt(s[i].start)} für ${dur}.`, cls: 'dry', sub: `Bis ${fmt(s[i - 1].end)} Regen` };
+}
+
+function render() {
+  const k = klartext(state.slots);
+  statusEl.textContent = k.t;
+  statusEl.className = 'status ' + k.cls;
+  subEl.textContent = k.sub || '';
+  locEl.textContent = state.demo ? 'Demo-Modus' : (state.name || (state.lat + ', ' + state.lon));
+  barsEl.innerHTML = '';
+  state.slots.forEach((s, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'slot' + (i === 0 ? ' now' : '');
+    slot.title = `${fmt(s.start)}–${fmt(s.end)}: ${s.mm > 0 ? mmCH(s.mm) + ' mm' : 'trocken'}`;
+    const mm = document.createElement('span');
+    mm.className = 'mm';
+    mm.textContent = s.mm > 0 ? mmCH(s.mm) : '';
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const fill = document.createElement('div');
+    fill.className = 'fill ' + (s.mm < state.threshold ? 'dry' : 'wet');
+    if (s.mm > 0) {
+      fill.style.height = Math.max(10, Math.min(100, s.mm * 100)) + '%';
+      fill.style.opacity = Math.min(1, 0.45 + s.mm * 0.9);
+    }
+    bar.appendChild(fill);
+    const t = document.createElement('span');
+    t.className = 't';
+    t.textContent = fmt(s.start);
+    slot.append(mm, bar, t);
+    barsEl.appendChild(slot);
+  });
+}
+
+async function fetchForecast() {
+  if (!state.demo && state.lat == null) { showSearch('Bitte zuerst einen Standort wählen.'); return; }
+  clearError();
+  if (!state.slots.length) { statusEl.textContent = 'Lade Prognose …'; statusEl.className = 'status'; subEl.textContent = ''; }
+  try {
+    if (state.demo) {
+      state.offset = -new Date().getTimezoneOffset() * 60;
+      state.slots = demoSlots();
+    } else {
+      const u = new URL(API_FORECAST);
+      u.searchParams.set('latitude', state.lat.toFixed(4));
+      u.searchParams.set('longitude', state.lon.toFixed(4));
+      u.searchParams.set('minutely_15', 'precipitation');
+      u.searchParams.set('timeformat', 'unixtime');
+      u.searchParams.set('timezone', 'auto');
+      u.searchParams.set('forecast_days', '2');
+      const r = await fetch(u);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      const parsed = slotsFromJson(j);
+      state.offset = parsed.offset;
+      state.slots = parsed.slots;
+      localStorage.setItem(LS.cache, JSON.stringify({ lat: state.lat, lon: state.lon, offset: parsed.offset, slots: parsed.slots, ts: Date.now() }));
+    }
+    render();
+    standEl.textContent = `Stand: ${clockNow()} · nächste 2 Stunden`;
+  } catch (e) {
+    if (!state.slots.length) statusEl.textContent = '';
+    showError('Prognose konnte nicht geladen werden. Prüfe deine Internetverbindung.');
+  }
+}
+
+function tryRenderCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(LS.cache));
+    if (c && c.slots && c.slots.length && Date.now() - c.ts < 15 * 60 * 1000 &&
+        Math.abs(c.lat - state.lat) < 0.01 && Math.abs(c.lon - state.lon) < 0.01) {
+      state.offset = c.offset;
+      state.slots = c.slots;
+      render();
+      standEl.textContent = `Stand: ${clockNow()} (zwischengespeichert)`;
+    }
+  } catch (e) { /* Cache ignorieren */ }
+}
+
+function tryGeo(manual) {
+  if (!('geolocation' in navigator)) {
+    if (manual) setHint('Geolocation wird von diesem Browser nicht unterstützt. Such deinen Ort:');
+    else if (!state.slots.length) showSearch('Standort nicht verfügbar – such deinen Ort:');
+    return;
+  }
+  setHint('Standort wird ermittelt …');
+  navigator.geolocation.getCurrentPosition(p => {
+    state.lat = p.coords.latitude;
+    state.lon = p.coords.longitude;
+    if (!state.name || state.name === 'URL-Standort') state.name = 'Dein Standort';
+    saveLoc();
+    panel.hidden = true;
+    fetchForecast();
+  }, err => {
+    const msg = err.code === 1 ? 'Zugriff auf den Standort wurde verweigert.' : 'Standort konnte nicht ermittelt werden.';
+    if (manual) setHint(msg + ' Such deinen Ort:');
+    else if (!state.slots.length) showSearch(msg + ' Such deinen Ort:');
+  }, { timeout: manual ? 15000 : 8000, maximumAge: 10 * 60 * 1000 });
+}
+
+let deb;
+qEl.addEventListener('input', () => {
+  clearTimeout(deb);
+  deb = setTimeout(() => {
+    const v = qEl.value.trim();
+    if (v.length < 2) { resultsEl.innerHTML = ''; return; }
+    search(v);
+  }, 350);
+});
+async function search(v) {
+  try {
+    const r = await fetch(`${API_GEO}?name=${encodeURIComponent(v)}&count=5&language=de&format=json`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const list = j.results || [];
+    resultsEl.innerHTML = '';
+    if (!list.length) { resultsEl.innerHTML = '<p class="muted">Keine Treffer.</p>'; return; }
+    list.forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'result';
+      b.textContent = `${p.name}${p.admin1 ? ', ' + p.admin1 : ''}${p.country ? ', ' + p.country : ''}`;
+      b.addEventListener('click', () => {
+        state.lat = p.latitude;
+        state.lon = p.longitude;
+        state.name = `${p.name}${p.country ? ', ' + p.country : ''}`;
+        saveLoc();
+        panel.hidden = true;
+        fetchForecast();
+      });
+      resultsEl.appendChild(b);
+    });
+  } catch (e) {
+    resultsEl.innerHTML = '<p class="muted">Suche fehlgeschlagen – prüfe die Verbindung.</p>';
+  }
+}
+
+$('btnGeo').addEventListener('click', () => tryGeo(true));
+$('btnChange').addEventListener('click', () => { showSearch('Anderer Ort:'); qEl.focus(); });
+$('btnRefresh').addEventListener('click', fetchForecast);
+$('btnRetry').addEventListener('click', fetchForecast);
+thrEl.value = String(state.threshold);
+thrEl.addEventListener('change', () => {
+  state.threshold = parseFloat(thrEl.value);
+  localStorage.setItem(LS.thr, String(state.threshold));
+  render();
+});
+
+function boot() {
+  if (state.demo) { fetchForecast(); return; }
+  const la = parseFloat(params.get('lat')), lo = parseFloat(params.get('lon'));
+  if (!isNaN(la) && !isNaN(lo)) {
+    state.lat = la; state.lon = lo;
+    state.name = params.get('name') || 'URL-Standort';
+    saveLoc();
+    tryRenderCache();
+    fetchForecast();
+    return;
+  }
+  const c = getLoc();
+  if (c && c.lat != null) {
+    state.lat = c.lat; state.lon = c.lon; state.name = c.name;
+    tryRenderCache();
+    fetchForecast();
+    tryGeo(false);
+    return;
+  }
+  showSearch('Standort wird ermittelt …');
+  tryGeo(false);
+}
+
+setInterval(() => { if (state.lat != null || state.demo) fetchForecast(); }, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && (state.lat != null || state.demo)) fetchForecast();
+});
+boot();
+</script>
 </body>
 </html>

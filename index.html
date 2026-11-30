@@ -3,371 +3,284 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e6ecf1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1722" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EFEDE8">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌦️</text></svg>">
-<meta name="description" content="Zeigt minutengenau, wann es auf deinem Weg trocken bleibt – und wo in der Nähe die Sonne scheint.">
+<meta name="description" content="Zeigt minutengenau, wann es trocken bleibt – und wo in der Nähe die Sonne scheint.">
 <title>Trocken-Fenster · Tür 1</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/ZuriccDisplay-Black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Zuricc-Black.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root {
-  --sky: #e6ecf1;
-  --pane: #ffffff;
-  --ink: #15202e;
-  --ink-2: #5b6878;
-  --line: rgba(21, 32, 46, .12);
-  --rain: #2c6bd8;
-  --rain-soft: rgba(44, 107, 216, .12);
-  --sun: #f4b81c;
-  --sun-ink: #8a5a00;
-  --sun-soft: rgba(244, 184, 28, .18);
-  --err: #c2362b;
-  --display: "Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
-  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --r-lg: 26px; --r-md: 16px; --r-sm: 9px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sky: #0f1722; --pane: #172231; --ink: #e8eef5; --ink-2: #93a1b3;
-    --line: rgba(232, 238, 245, .12);
-    --rain: #5b9bff; --rain-soft: rgba(91, 155, 255, .16);
-    --sun: #ffc83d; --sun-ink: #ffd772; --sun-soft: rgba(255, 200, 61, .16);
-    --err: #ff7a6e;
-  }
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0; min-height: 100vh; background: var(--sky); color: var(--ink);
-  font: 400 16px/1.5 var(--body);
-  padding: max(14px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
-  display: flex; justify-content: center;
-}
-main { width: 100%; max-width: 480px; }
-button, select, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--rain); outline-offset: 2px; }
-.tabnum { font-variant-numeric: tabular-nums; }
+/* Design von Tür 4 (Leave Now): eine Fläche in der Farbe des Zustands, ein Urteil, eine Zahl, eine dicke Linie.
+   Schrift: Zuricc (aus Inter Tight, SIL OFL 1.1, siehe fonts/OFL.txt). */
+@font-face{font-family:Zuricc;font-weight:400;font-display:block;src:url(fonts/Zuricc-Regular.woff2) format("woff2")}
+@font-face{font-family:Zuricc;font-weight:700;font-display:block;src:url(fonts/Zuricc-Bold.woff2) format("woff2")}
+@font-face{font-family:Zuricc;font-weight:900;font-display:block;src:url(fonts/Zuricc-Black.woff2) format("woff2")}
+@font-face{font-family:"Zuricc Display";font-weight:900;font-display:block;src:url(fonts/ZuriccDisplay-Black.woff2) format("woff2")}
 
-/* Kopfzeile */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-.place {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 78%;
-  padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--pane);
-  font-weight: 700;
+:root{
+  --paper:#EFEDE8; --ink:#0D0D0D; --stone:#B9B4AA;
+  --cobalt:#2340B8; --night:#0B1A4A; --brass:#E4B22F; --vermilion:#FF4A1C; --red:#C80A1C;
+  /* von den Karten benutzt */
+  --sky:#EFEDE8; --pane:#EFEDE8; --sun:#E4B22F; --rain:#2340B8;
+  --pad:clamp(18px,5vmin,44px);
+  --t-s:clamp(14px,2vmin,16px);
+  --t-m:clamp(20px,3.4vmin,30px);
+  --t-l:clamp(44px,min(15vw,8.5vh),112px);
+  --heavy:3px; --tabh:58px;
+  --bg:var(--paper); --fg:var(--ink);
 }
-.place span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.place svg, .icon-btn svg { flex: none; }
-.icon-btn {
-  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%;
-  border: 1px solid var(--line); background: var(--pane);
-}
-.icon-btn.spin svg { animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+*{box-sizing:border-box;min-width:0;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:400 var(--t-s)/1.3 Zuricc,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  transition:background-color .5s,color .5s;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body[data-s=dry]{--bg:var(--paper);--fg:var(--ink)}
+body[data-s=sun]{--bg:var(--brass);--fg:var(--ink)}
+body[data-s=soon]{--bg:var(--cobalt);--fg:var(--paper)}
+body[data-s=go]{--bg:var(--vermilion);--fg:var(--ink)}
+body[data-s=run]{--bg:var(--red);--fg:var(--paper)}
+body[data-s=wait]{--bg:var(--night);--fg:var(--brass)}
+body[data-s=wet],body[data-s=setup],body[data-s=radar]{--bg:var(--ink);--fg:var(--paper)}
+body[data-s=found]{--bg:var(--brass);--fg:var(--ink)}
+body[data-s=search]{--bg:var(--paper);--fg:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+a{color:inherit}
 
-.top-r { display: flex; align-items: center; gap: 10px; flex: none; }
-.temp { margin: 0; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
-.temp b { font: 800 26px/1 var(--display); letter-spacing: -.02em; }
-.temp small { font-size: 11px; color: var(--ink-2); margin-top: 3px; }
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:max(var(--pad),env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) 0 max(var(--pad),env(safe-area-inset-left))}
+.where{font-weight:700;background:none;border:0;padding:0;min-height:44px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where span{font-weight:400}
+.wx{display:flex;align-items:center;gap:8px;flex:none;margin:0}
+.wx svg{flex:none}
+.wx b{font-weight:900;font-size:var(--t-m);letter-spacing:-.03em;line-height:1}
+.wx small{font-size:var(--t-s);line-height:1}
 
-/* Tabs */
-.tabs {
-  position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 5; display: flex; gap: 4px; padding: 4px; margin: 0 0 14px;
-  border-radius: 999px; background: var(--pane); border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(8, 14, 22, .08);
-}
-.tabs button { flex: 1; min-height: 42px; border: 0; border-radius: 999px; background: none; font-weight: 700; color: var(--ink-2); }
-.tabs button[aria-selected="true"] { background: var(--ink); color: var(--sky); }
-.tabs button.has-sun::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--sun); vertical-align: 2px; }
+.panels{overflow:hidden;position:relative}
+.panel{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:clamp(14px,3vmin,28px) max(var(--pad),env(safe-area-inset-right)) var(--pad) max(var(--pad),env(safe-area-inset-left))}
+.board{display:grid;grid-template-rows:auto minmax(110px,1fr) auto;row-gap:clamp(14px,3vmin,28px)}
 
-/* Fenster (Hero) */
-.window {
-  position: relative; overflow: hidden; isolation: isolate;
-  background: var(--pane); border: 1px solid var(--line); border-radius: var(--r-lg);
-  padding: 22px 18px 16px;
-}
-.window::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .8s ease;
-}
-body.dry .window::before {
-  opacity: 1;
-  background: radial-gradient(120% 70% at 100% 0%, var(--sun-soft), transparent 60%);
-}
-body.sunny .window::before {
-  background: radial-gradient(140% 90% at 100% 0%, var(--sun-soft), transparent 65%), radial-gradient(60% 40% at 100% 0%, var(--sun-soft), transparent 70%);
-}
-body.wet .window::before {
-  opacity: 1;
-  background: repeating-linear-gradient(102deg, transparent 0 17px, var(--rain-soft) 17px 18.5px, transparent 18.5px 41px);
-}
-.status {
-  font: 800 clamp(34px, 10.5vw, 46px)/1.02 var(--display); letter-spacing: -.025em;
-  margin: 0; min-height: 2.04em; text-wrap: balance;
-}
-.status.err { color: var(--err); font-size: 26px; min-height: 0; }
-.sub { margin: 10px 0 0; color: var(--ink-2); min-height: 1.5em; }
-.sunline {
-  border: 0; text-align: left;
-  display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 7px 14px 7px 10px;
-  border-radius: 999px; background: var(--sky); color: var(--ink-2); font-size: 15px;
-}
-.sunline.on { background: var(--sun-soft); color: var(--sun-ink); font-weight: 700; }
-.sunline svg { flex: none; }
+.mood{font-weight:900;font-size:var(--t-l);line-height:.9;letter-spacing:-.04em;margin-top:clamp(4px,2vh,32px);text-wrap:balance}
+.aside{display:block;font-weight:400;font-size:var(--t-s);letter-spacing:0;line-height:1.3;margin-top:.9em}
 
-.gauge { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 22px; }
-.cell { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
-.mm { height: 16px; font-size: 11px; font-weight: 700; color: var(--rain); text-align: center; white-space: nowrap; }
-.tube {
-  position: relative; height: 112px; border-radius: var(--r-sm);
-  background: var(--sky); border: 1px solid var(--line); overflow: hidden;
-}
-.cell.now .tube { border: 2px solid var(--ink); }
-.level {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 0;
-  background: var(--rain); transition: height .6s cubic-bezier(.2, .8, .2, 1);
-}
-.level.light { background: color-mix(in srgb, var(--rain) 45%, var(--pane)); }
-.sunt { height: 4px; border-radius: 2px; background: var(--line); }
-.sunt.on { background: var(--sun); }
-.t { font-size: 11px; text-align: center; color: var(--ink-2); }
-.cell.now .t { color: var(--ink); font-weight: 700; }
+.clock{container-type:size;display:flex;align-items:flex-end;min-height:0}
+#clock{font-family:"Zuricc Display",Zuricc,sans-serif;font-weight:900;line-height:.73;letter-spacing:-.05em;white-space:nowrap;
+  font-size:min(calc(100cqw / var(--w,3)),118cqh);margin-left:-.04em}
+.colon{display:inline-block;position:relative;width:.17em;height:.73em;margin:0 .07em 0 .13em;vertical-align:baseline}
+.colon i{position:absolute;left:0;width:.17em;height:.17em;background:currentColor;
+  transform:rotate(var(--rot,45deg));transition:transform .8s cubic-bezier(.7,0,.2,1)}
+.colon i:first-child{bottom:.46em}.colon i:last-child{bottom:.1em}
+.clocklabel{font-weight:700;margin-top:-6px}
+#clock.nocolon .colon{display:none}
 
-.meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-.stand { font-size: 13px; color: var(--ink-2); margin: 0; }
-.thr { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
-.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--sky); border: 1px solid var(--line); }
-.seg button {
-  border: 0; background: none; border-radius: 999px; min-height: 34px; padding: 0 10px; font-size: 13px; color: var(--ink-2);
-}
-.seg button[aria-pressed="true"] { background: var(--pane); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.info{border-top:var(--heavy) solid currentColor;padding-top:clamp(10px,1.8vmin,16px);display:grid;gap:10px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.meta b{font-weight:700}
+.linkbtn{background:none;border:0;padding:0;min-height:36px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.alt{font-weight:700;background:none;border:0;padding:0;text-align:left;min-height:36px}
 
-.error { margin: 12px 0 0; padding: 12px 14px; border-radius: var(--r-md); border: 1px solid var(--err); color: var(--err); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.error button { border: 1px solid currentColor; background: none; border-radius: 999px; min-height: 40px; padding: 0 14px; color: inherit; flex: none; }
+/* Regenbalken: 8 Viertelstunden */
+.gauge{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.cell{display:grid;grid-template-rows:14px 56px 12px auto;gap:4px;justify-items:stretch}
+.mm{font-size:11px;font-weight:700;text-align:center;white-space:nowrap}
+.tube{position:relative;border-bottom:2px solid currentColor}
+.level{position:absolute;left:0;right:0;bottom:0;height:0;background:currentColor;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.level.light{opacity:.4}
+.cell.now .tube{box-shadow:inset 0 0 0 2px currentColor}
+.sunt{justify-self:center;align-self:center;width:8px;height:8px;transform:rotate(45deg)}
+.sunt.on{background:currentColor}
+.t{font-size:11px;text-align:center;font-variant-numeric:tabular-nums}
+.cell.now .t{font-weight:900}
 
-/* Abschnitte */
-[role="tabpanel"] h2:first-child { margin-top: 6px; }
-h2 { font: 800 24px/1.15 var(--display); letter-spacing: -.015em; margin: 0 0 6px; }
-.lead { margin: 0 0 14px; color: var(--ink-2); max-width: 60ch; }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 22px;
-  border-radius: 999px; border: 0; font-weight: 700; background: var(--ink); color: var(--sky);
-}
-.btn.sun { background: var(--sun); color: #2a1d00; }
-.btn:active { transform: scale(.98); }
-.btn[disabled] { opacity: .6; cursor: progress; }
+.seg{display:inline-grid;grid-auto-flow:column;border:2px solid currentColor}
+.seg button{border:0;background:none;min-height:36px;padding:0 10px;font-size:14px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.thr{display:flex;align-items:center;gap:10px;font-size:14px}
+
+.err{font-weight:700}
 
 /* Sonne */
-.sunbox { margin-top: 14px; background: var(--pane); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
-.sun-text { padding: 18px 18px 14px; }
-.sun-pre { margin: 0 0 4px; color: var(--ink-2); }
-.sun-name { font: 800 32px/1.05 var(--display); letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
-.sun-where { margin: 6px 0 0; font-weight: 700; }
-.sun-why { margin: 8px 0 0; color: var(--ink-2); }
-.sunmeter { display: flex; gap: 2px; margin-top: 12px; }
-.sunmeter i { flex: 1; height: 8px; border-radius: 2px; background: var(--sky); border: 1px solid var(--line); }
-.sunmeter i.on { background: var(--sun); border-color: transparent; }
-.sunmeter i.wet { background: var(--rain); border-color: transparent; }
-.sunmeter-legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-top: 4px; }
-.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.links a {
-  display: inline-flex; align-items: center; min-height: 42px; padding: 0 14px; border-radius: 999px;
-  border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 14px; background: var(--sky);
-}
-.links a.primary { background: var(--ink); color: var(--sky); border-color: var(--ink); }
-.mapwrap { position: relative; border-top: 1px solid var(--line); }
-.map { display: block; width: 100%; height: 320px; background: var(--sky); touch-action: none; cursor: grab; }
-.map:active { cursor: grabbing; }
-.map.tall { height: min(62vh, 460px); }
-.mapctl { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.mapctl button {
-  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line);
-  background: var(--pane); color: var(--ink); font: 700 20px/1 var(--body); box-shadow: 0 2px 8px rgba(8, 14, 22, .15);
-}
-.map-hint { margin: 4px 18px 0; font-size: 12px; color: var(--ink-2); }
-.more {
-  display: flex; width: 100%; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; text-align: left;
-  border-radius: var(--r-md); border: 1px solid var(--sun); background: var(--sun-soft); color: var(--ink); font-size: 15px;
-}
-.more b { color: var(--sun-ink); }
-.radarcard { background: var(--pane); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
-.radarcard .mapwrap { border-top: 0; }
-.map-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 18px 0; font-size: 12px; color: var(--ink-2); }
-.map-legend span.tri::before { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--ink-2); }
-.map-legend span.big::before { width: 14px; height: 14px; vertical-align: -3px; }
-.map-legend span.small::before { width: 6px; height: 6px; vertical-align: 1px; }
-.map-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: var(--c); }
-.alts { padding: 12px 10px 12px; }
-.alts p { margin: 0 8px 6px; font-size: 13px; color: var(--ink-2); }
-.alt {
-  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
-  background: none; border: 0; border-radius: var(--r-md); padding: 10px 8px; min-height: 48px;
-}
-.alt:hover, .alt[aria-current="true"] { background: var(--sky); }
-.alt b { display: block; }
-.alt small { color: var(--ink-2); font-size: 13px; }
-.alt .pct { font-weight: 700; color: var(--sun-ink); flex: none; }
-.attr { font-size: 11px; color: var(--ink-2); padding: 0 18px 12px; margin: 0; }
-.attr a { color: inherit; }
-.sun-status { margin: 12px 0 0; color: var(--ink-2); }
+.bignum{font-family:"Zuricc Display",Zuricc,sans-serif;font-weight:900;line-height:.73;letter-spacing:-.05em;
+  font-size:clamp(110px,34vw,220px);margin:.25em 0 .1em -.04em;white-space:nowrap}
+.bignum small{font-family:Zuricc,sans-serif;font-size:var(--t-s);letter-spacing:0;font-weight:700;margin-left:.6em;line-height:1.2;display:inline-block;vertical-align:bottom;white-space:normal;max-width:9em}
+.sun-pre{font-weight:700}
+.sun-name{font-weight:900;font-size:var(--t-l);line-height:.9;letter-spacing:-.04em;margin-top:.15em;overflow-wrap:anywhere}
+.sun-where{font-size:var(--t-m);font-weight:700;line-height:1.1}
+.sun-why{max-width:60ch}
+.sunmeter{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.sunmeter i{height:14px;border:2px solid currentColor}
+.sunmeter i.on{background:currentColor}
+.sunmeter i.wet{background:var(--cobalt);border-color:var(--cobalt)}
+.sunmeter-legend{display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums}
+.go{font-weight:900;font-size:18px;min-height:56px;border:0;background:var(--fg);color:var(--bg);padding:0 22px;width:100%}
+.go[disabled]{opacity:.6;cursor:progress}
+.ghost{font-size:15px;font-weight:700;min-height:44px;border:2px solid currentColor;background:none;padding:0 14px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid currentColor;text-decoration:none;font-weight:700}
+.links a.primary{background:var(--fg);color:var(--bg)}
+.more{display:block;width:100%;text-align:left;background:none;border:2px solid currentColor;padding:12px 14px;font-weight:400}
+.more b{font-weight:900}
+.sunbox{display:grid;gap:clamp(14px,3vmin,22px);margin-top:4px}
+.mapwrap{position:relative;border:var(--heavy) solid currentColor}
+.map{display:block;width:100%;height:340px;background:var(--paper);touch-action:none;cursor:grab}
+.map:active{cursor:grabbing}
+.mapctl{position:absolute;right:8px;top:8px;display:grid;gap:4px}
+.mapctl button{width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:900;font-size:20px;line-height:1;padding:0}
+.map-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px}
+.map-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c);border:1px solid var(--ink)}
+.map-legend span.big::before{width:14px;height:14px;vertical-align:-3px}
+.map-legend span.small::before{width:6px;height:6px;vertical-align:1px}
+.map-legend span.tri::before{border-radius:0;border:0;clip-path:polygon(50% 0,100% 100%,0 100%);background:currentColor}
+.map-hint,.attr{font-size:12px}
+.alts{display:grid}
+.alts p{font-weight:700;padding-bottom:6px;border-bottom:var(--heavy) solid currentColor}
+.altrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;text-align:left;background:none;border:0;
+  border-bottom:1px solid currentColor;padding:10px 0;min-height:52px}
+.altrow b{display:block;font-weight:700}
+.altrow small{font-size:13px}
+.altrow[aria-current=true] b{font-weight:900}
+.altrow .pct{font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 /* Radar */
-.radar-bar { display: flex; align-items: center; gap: 10px; padding: 10px 18px 14px; font-size: 13px; color: var(--ink-2); }
-.radar-bar .track { flex: 1; height: 4px; border-radius: 2px; background: var(--sky); position: relative; overflow: hidden; }
-.radar-bar .track i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--rain); }
-.radar-bar .track i.cast { background: var(--sun); }
+.radarboard{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px}
+.radarboard .mapwrap{min-height:0}
+.radarboard .map{height:100%;min-height:240px}
+.radar-bar{display:flex;align-items:center;gap:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.radar-bar .track{flex:1;height:3px;position:relative;background:color-mix(in srgb,currentColor 30%,transparent)}
+.radar-bar .track i{position:absolute;top:0;bottom:0;left:0;background:currentColor}
 
-footer { margin-top: 28px; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
-footer a { color: inherit; }
+footer{font-size:12px;margin-top:22px;line-height:1.5}
 
-/* Ortssuche als Sheet */
-dialog.sheet {
-  border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 88vh;
-  background: var(--pane); color: var(--ink); border-radius: var(--r-lg) var(--r-lg) 0 0;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, .25);
-}
-@media (min-width: 600px) { dialog.sheet { margin: auto; border-radius: var(--r-lg); } }
-dialog.sheet::backdrop { background: rgba(8, 14, 22, .45); }
-dialog.sheet[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
-@keyframes up { from { transform: translateY(40px); opacity: 0; } }
-.sheet-in { padding: 18px 16px max(20px, env(safe-area-inset-bottom)); }
-.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
-.sheet h2 { margin: 0; }
-.sheet .hint { margin: 4px 0 14px; color: var(--ink-2); min-height: 1.5em; }
-.field { display: flex; gap: 8px; }
-.field input, .field select {
-  min-height: 50px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--sky); padding: 0 14px;
-}
-.field input { flex: 1; min-width: 0; font-size: 17px; }
-.geo { width: 100%; margin-top: 10px; }
-.results { margin-top: 10px; display: flex; flex-direction: column; }
-.result {
-  text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 6px; min-height: 52px;
-}
-.result:last-child { border-bottom: 0; }
-.result small { display: block; color: var(--ink-2); }
-.muted { color: var(--ink-2); padding: 10px 6px; margin: 0; }
+/* Reiter unten */
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);border-top:var(--heavy) solid currentColor;
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tabbar button{min-height:var(--tabh);border:0;background:none;font-weight:700;font-size:16px;position:relative}
+.tabbar button[aria-selected=true]{background:var(--fg);color:var(--bg);font-weight:900}
+.tabbar button.has-sun::after{content:"";position:absolute;top:12px;margin-left:6px;width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+@media (orientation:landscape) and (min-width:700px){
+  .board{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"clock mood" "clock info";column-gap:clamp(24px,5vw,72px)}
+  .board .mood{grid-area:mood;align-self:end;font-size:clamp(34px,8.5vh,80px)}
+  .board .clock{grid-area:clock}
+  .board .info{grid-area:info}
 }
+@media (prefers-reduced-motion:reduce){body{transition:none}.colon i,.level{transition:none}}
+
+/* Ort-Dialog */
+dialog{border:0;padding:0;margin:auto;width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 16px);background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(13,13,13,.78)}
+.sheet-in{padding:24px;display:grid;gap:16px}
+.sh{display:flex;justify-content:space-between;align-items:center;border-bottom:var(--heavy) solid var(--ink);padding-bottom:12px}
+.sh h2{font-weight:900;font-size:36px;letter-spacing:-.035em;line-height:1}
+.closebtn{background:none;border:0;font-weight:700;min-height:44px;padding:0}
+.hint{font-size:14px}
+.field{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.field input{-webkit-appearance:none;appearance:none}
+.field input,.field select{font-size:17px;min-height:44px;border:0;border-bottom:1px solid var(--ink);background:transparent;padding:0;width:100%;border-radius:0}
+.field select{width:auto;font-weight:700}
+.results{display:grid}
+.result{text-align:left;min-height:48px;border:0;border-bottom:1px solid var(--stone);background:none;padding:8px 0;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.result b{font-weight:700}
+.result small{font-size:13px;white-space:nowrap}
+.muted{font-size:14px;padding:8px 0}
 </style>
 </head>
-<body>
-<main>
-  <div class="top">
-    <button id="btnPlace" class="place" type="button" aria-haspopup="dialog">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-      <span id="locLabel">Ort wählen</span>
-    </button>
-    <div class="top-r">
-      <p id="temp" class="temp tabnum" hidden><b id="tempNow"></b><small id="tempFeel"></small></p>
-      <button id="btnRefresh" class="icon-btn" type="button" aria-label="Prognose aktualisieren">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
-      </button>
-    </div>
-  </div>
+<body data-s="setup">
+<div class="app">
+  <header class="top">
+    <button id="btnPlace" class="where" type="button" aria-haspopup="dialog"><b id="locLabel">Trocken-Fenster</b> <span>· Ort</span></button>
+    <p id="temp" class="wx" hidden><span id="wxIcon" aria-hidden="true"></span><b id="tempNow"></b><small id="tempFeel"></small></p>
+  </header>
 
-  <div class="tabs" role="tablist" aria-label="Ansicht">
-    <button type="button" role="tab" id="tab-trocken" aria-controls="p-trocken" data-tab="trocken">Trocken</button>
-    <button type="button" role="tab" id="tab-sonne" aria-controls="p-sonne" data-tab="sonne">Sonne</button>
-    <button type="button" role="tab" id="tab-radar" aria-controls="p-radar" data-tab="radar">Radar</button>
-  </div>
-
-  <section id="p-trocken" role="tabpanel" aria-labelledby="tab-trocken">
-    <div class="window">
-      <h1 id="status" class="status" aria-live="polite">Lade Prognose …</h1>
-      <p id="sub" class="sub"></p>
-      <button id="sunNow" class="sunline" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="sunNowText"></span></button>
-      <div id="gauge" class="gauge" role="img" aria-label="Niederschlag in 15-Minuten-Schritten für die nächsten 2 Stunden"></div>
-      <div class="meta">
-        <p id="stand" class="stand tabnum"></p>
-        <div class="thr">
-          <span id="thrLabel">Trocken unter</span>
-          <div class="seg" role="group" aria-labelledby="thrLabel" id="thr">
-            <button type="button" data-v="0.1">0.1</button>
-            <button type="button" data-v="0.2">0.2</button>
-            <button type="button" data-v="0.5">0.5</button>
-            <button type="button" data-v="1">1 mm</button>
+  <main class="panels">
+    <section id="p-trocken" class="panel board" role="tabpanel" aria-labelledby="tab-trocken">
+      <p class="mood" id="mood" aria-live="polite">Lade.<span class="aside">Frage das Wetter.</span></p>
+      <div class="clock"><div id="clock" aria-label="Zeit bis zum nächsten Wechsel"><span id="mm">–</span><span class="colon" aria-hidden="true"><i></i><i></i></span><span id="ss">––</span></div></div>
+ <div class="info">
+        <p id="clockLabel" class="clocklabel"></p>
+        <div id="gauge" class="gauge" role="img" aria-label="Niederschlag in 15-Minuten-Schritten für die nächsten 2 Stunden"></div>
+        <button id="sunNow" class="alt" type="button" hidden></button>
+        <div class="meta">
+          <button id="btnRefresh" class="linkbtn" type="button"><span id="stand">Stand –</span></button>
+          <div class="thr"><span id="thrLabel">Trocken unter</span>
+            <div class="seg" role="group" aria-labelledby="thrLabel" id="thr">
+              <button type="button" data-v="0.1">0.1</button><button type="button" data-v="0.2">0.2</button><button type="button" data-v="0.5">0.5</button><button type="button" data-v="1">1 mm</button>
+            </div>
           </div>
         </div>
+        <p id="error" class="err" role="alert" hidden><span id="errorText"></span> <button id="btnRetry" class="linkbtn" type="button">Nochmals</button></p>
       </div>
-    </div>
-    <div id="error" class="error" role="alert" hidden>
-      <span id="errorText"></span>
-      <button id="btnRetry" type="button">Erneut laden</button>
-    </div>
-  </section>
+    </section>
 
-  <section id="p-sonne" role="tabpanel" aria-labelledby="tab-sonne" hidden>
-    <h2 id="sunTitle">Sonne in der Nähe</h2>
-    <p class="lead">Findet den nächsten Ort, an dem die Sonne scheint, wenn du dort ankommst: vom Hausberg um die Ecke bis 70 km weit. Gipfel über der Nebelgrenze werden bevorzugt.</p>
-    <button id="btnSunny" class="btn sun" type="button">Sonne suchen</button>
-    <p id="sunStatus" class="sun-status" aria-live="polite"></p>
-    <div id="sunBox" class="sunbox" hidden>
-      <div class="sun-text">
-        <p id="sunPre" class="sun-pre"></p>
-        <h3 id="sunName" class="sun-name"></h3>
-        <p id="sunWhere" class="sun-where"></p>
-        <div id="sunMeter" class="sunmeter" aria-hidden="true"></div>
-        <div class="sunmeter-legend"><span id="meterFrom"></span><span id="meterTo"></span></div>
-        <p id="sunWhy" class="sun-why"></p>
-        <button id="sunMore" class="more" type="button" hidden></button>
-        <div id="sunLinks" class="links"></div>
-      </div>
-      <div class="mapwrap">
-        <canvas id="sunMap" class="map" aria-label="Karte der geprüften Orte rund um deinen Standort. Zoomen mit zwei Fingern, Mausrad oder den Knöpfen."></canvas>
-        <div class="mapctl" data-map="sun">
-          <button type="button" data-z="1" aria-label="Hineinzoomen">+</button>
-          <button type="button" data-z="-1" aria-label="Herauszoomen">−</button>
-          <button type="button" data-z="0" aria-label="Karte zurücksetzen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    <section id="p-sonne" class="panel" role="tabpanel" aria-labelledby="tab-sonne" hidden>
+      <p class="mood" id="sunIntro">Wo scheint sie?<span class="aside">Nächster Ort mit Sonne bei deiner Ankunft, vom Hausberg bis 70 km. Gipfel über dem Nebel zuerst.</span></p>
+      <div id="sunBox" class="sunbox" hidden>
+        <div>
+          <p id="sunPre" class="sun-pre"></p>
+          <h2 id="sunName" class="sun-name"></h2>
         </div>
+        <p class="bignum" id="sunBig" aria-live="polite"></p>
+        <div class="info">
+          <p id="sunWhere" class="sun-where"></p>
+          <div id="sunMeter" class="sunmeter" aria-hidden="true"></div>
+          <div class="sunmeter-legend"><span id="meterFrom"></span><span id="meterTo"></span></div>
+          <p id="sunWhy" class="sun-why"></p>
+          <button id="sunMore" class="more" type="button" hidden></button>
+          <div id="sunLinks" class="links"></div>
+        </div>
+        <div class="mapwrap">
+          <canvas id="sunMap" class="map" aria-label="Karte der geprüften Orte. Zoomen mit zwei Fingern, Mausrad oder den Knöpfen."></canvas>
+          <div class="mapctl" data-map="sun">
+            <button type="button" data-z="1" aria-label="Hineinzoomen">+</button>
+            <button type="button" data-z="-1" aria-label="Herauszoomen">−</button>
+            <button type="button" data-z="0" aria-label="Karte zurücksetzen">◇</button>
+          </div>
+        </div>
+        <div class="map-legend">
+          <span class="big" style="--c:#E4B22F">viel Sonne</span><span class="small" style="--c:#B9B4AA">wenig</span><span style="--c:#2340B8">Regen</span><span class="tri">Gipfel</span>
+        </div>
+        <p class="map-hint">Je grösser der Punkt, desto mehr Sonne. Tippe auf einen Punkt für Details.</p>
+        <div id="alts" class="alts" hidden></div>
+        <p class="attr" id="sunAttr"></p>
       </div>
-      <div class="map-legend">
-        <span class="big" style="--c: var(--sun)">viel Sonne</span>
-        <span class="small" style="--c: #a7b0bb">wenig Sonne</span>
-        <span style="--c: var(--rain)">Regen</span>
-        <span class="tri">Gipfel</span>
-      </div>
-      <p class="map-hint">Je grösser der Punkt, desto mehr Sonne. Tippe auf einen Punkt für Details.</p>
-      <div id="alts" class="alts" hidden></div>
-      <p class="attr" id="sunAttr"></p>
-    </div>
-  </section>
+      <p id="sunStatus" class="sun-status" aria-live="polite" style="margin-top:14px"></p>
+      <button id="btnSunny" class="go" type="button" style="margin-top:14px">Sonne suchen</button>
+      <footer>
+        Prognose: <a href="https://open-meteo.com/">Open-Meteo</a>. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>. Ortsnamen: <a href="https://nominatim.openstreetmap.org/">Nominatim</a>, Gipfel: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Schrift: Zuricc (SIL OFL).<br>
+        Einstellungen bleiben auf diesem Gerät.
+      </footer>
+    </section>
 
-  <section id="p-radar" role="tabpanel" aria-labelledby="tab-radar" hidden>
-    <div class="radarcard">
+    <section id="p-radar" class="panel radarboard" role="tabpanel" aria-labelledby="tab-radar" hidden>
       <div class="mapwrap">
-        <canvas id="radar" class="map tall" aria-label="Niederschlagsradar der letzten 2 Stunden. Zoomen mit zwei Fingern, Mausrad oder den Knöpfen."></canvas>
+        <canvas id="radar" class="map" aria-label="Niederschlagsradar der letzten 2 Stunden. Zoomen mit zwei Fingern, Mausrad oder den Knöpfen."></canvas>
         <div class="mapctl" data-map="radar">
           <button type="button" data-z="1" aria-label="Hineinzoomen">+</button>
           <button type="button" data-z="-1" aria-label="Herauszoomen">−</button>
-          <button type="button" data-z="0" aria-label="Karte zurücksetzen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+          <button type="button" data-z="0" aria-label="Karte zurücksetzen">◇</button>
         </div>
       </div>
-      <div class="radar-bar"><span id="radarTime" class="tabnum">–</span><div class="track"><i id="radarPos"></i></div><span id="radarKind"></span></div>
+      <div class="radar-bar"><span id="radarTime">–</span><div class="track"><i id="radarPos"></i></div><span id="radarKind"></span></div>
       <p class="attr" id="radarAttr"></p>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <footer>
-    Prognose: <a href="https://open-meteo.com/">Open-Meteo</a>. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>. Ortsnamen: <a href="https://nominatim.openstreetmap.org/">Nominatim</a>, Gipfel: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br>
-    Deine Einstellungen bleiben auf diesem Gerät (localStorage).
-  </footer>
-  <noscript><p class="error">Diese App braucht JavaScript.</p></noscript>
-</main>
+  <nav class="tabbar" role="tablist" aria-label="Ansicht">
+    <button type="button" role="tab" id="tab-trocken" aria-controls="p-trocken" data-tab="trocken">Trocken</button>
+    <button type="button" role="tab" id="tab-sonne" aria-controls="p-sonne" data-tab="sonne">Sonne</button>
+    <button type="button" role="tab" id="tab-radar" aria-controls="p-radar" data-tab="radar">Radar</button>
+  </nav>
+</div>
 
-<dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
+<dialog id="sheet" aria-labelledby="sheetTitle">
   <div class="sheet-in">
-    <div class="sheet-head">
-      <h2 id="sheetTitle">Ort wählen</h2>
-      <button id="btnClose" class="icon-btn" type="button" aria-label="Schliessen">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <p id="searchHint" class="hint">Ortsname oder Postleitzahl eingeben.</p>
+    <div class="sh"><h2 id="sheetTitle">Ort</h2><button id="btnClose" class="closebtn" type="button">Schliessen</button></div>
+    <p id="searchHint" class="hint">Ortsname oder Postleitzahl.</p>
     <div class="field">
       <input id="q" type="search" placeholder="Zürich oder 8000" autocomplete="off" enterkeyhint="search" aria-label="Ort oder PLZ suchen">
       <select id="country" aria-label="Land für die PLZ-Suche">
@@ -381,10 +294,7 @@ dialog.sheet[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
         <option value="mx">MX</option><option value="ar">AR</option><option value="za">ZA</option>
       </select>
     </div>
-    <button id="btnGeo" class="btn geo" type="button">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
-      Aktuellen Standort verwenden
-    </button>
+    <button id="btnGeo" class="ghost" type="button">Aktuellen Standort verwenden</button>
     <div id="results" class="results"></div>
   </div>
 </dialog>
@@ -422,7 +332,7 @@ const params = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
 const storedThr = parseFloat(localStorage.getItem(LS.thr));
 const state = {
-  lat: null, lon: null, name: null, tz: null, slots: [],
+  lat: null, lon: null, name: null, tz: null, slots: [], all: [],
   demo: params.has('demo'),
   threshold: isNaN(storedThr) ? 0.1 : storedThr,
   loading: false
@@ -461,7 +371,7 @@ function dayWord(t) {
   } catch (e) { return 'Morgen'; }
 }
 const angleDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
-const prefersDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+const prefersDark = () => false;
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /* ---------- Ort ---------- */
@@ -478,35 +388,63 @@ function slotsFromJson(j) {
   const now = nowSec();
   const idx = times.findIndex(t => t > now);
   if (idx < 0) throw new Error('keine Daten');
-  return times.slice(idx, idx + SLOTS).map((t, i) => ({
+  return times.slice(idx).map((t, i) => ({
     start: t - SLOT, end: t, mm: Number(pr[idx + i]) || 0,
     sun: su[idx + i] == null ? null : Number(su[idx + i]), day: dy[idx + i] == null ? null : dy[idx + i]
   }));
 }
 function demoSlots() {
-  const pattern = [0.6, 0.25, 0, 0, 0, 0, 0.4, 1.4];
-  const sun = [0, 0, 300, 700, 900, 900, 0, 0];
+  const pattern = [0.6, 0.25, 0, 0, 0, 0, 0.4, 1.4, 0.8, 0.3, 0, 0];
+  const sun = [0, 0, 300, 700, 900, 900, 0, 0, 0, 0, 200, 600];
   const s0 = Math.floor(nowSec() / SLOT) * SLOT;
   return pattern.map((mm, i) => ({ start: s0 + i * SLOT, end: s0 + (i + 1) * SLOT, mm, sun: sun[i], day: 1 }));
 }
 
-function klartext(s) {
-  if (!s.length) return { t: 'Keine Prognose verfügbar.', cls: 'err', sub: '' };
+/* Urteil wie bei Leave Now: Zustand, Kopfzeile, Nachsatz, Countdown-Ziel */
+const COPY = {
+  sun:  [['Sonne.', 'Und trocken. Raus da.'], ['Sonne.', 'Selten genug.'], ['Hell.', 'Sonnenbrille. Nicht Schirm.']],
+  dry:  [['Trocken.', 'Der Schirm bleibt zu Hause.'], ['Kein Regen.', 'Nicht einmal Niesel.'], ['Trocken.', 'Wie ein Knäckebrot.']],
+  soon: [['Noch trocken.', ''], ['Noch hält es.', ''], ['Trocken. Vorerst.', '']],
+  go:   [['Jetzt raus.', ''], ['Los.', ''], ['Jetzt oder nass.', '']],
+  run:  [['Renn.', ''], ['Beeil dich.', ''], ['Schnell.', '']],
+  wait: [['Warte.', ''], ['Noch nicht.', ''], ['Tee trinken.', '']],
+  wet:  [['Schirm.', ''], ['Nass.', ''], ['Regen.', '']]
+};
+const URGENT = ['go', 'run'];
+function verdict(all) {
+  if (!all.length) return { s: 'wet', head: 'Kein Signal.', aside: 'Keine Prognose verfügbar.', target: null };
   const dry = x => x.mm < state.threshold;
-  const hours = (s.length * 15) / 60;
-  if (dry(s[0])) {
-    let n = 0;
-    while (n < s.length && dry(s[n])) n++;
-    if (n === s.length) return { t: `Trocken, die nächsten ${hours} Stunden.`, cls: 'dry', sub: 'Kein Schirm nötig.' };
-    return { t: `Jetzt trocken bis ${fmt(s[n - 1].end)}.`, cls: 'dry', sub: `Ab ${fmt(s[n].start)} rund ${numCH(s[n].mm)} mm pro Viertelstunde.` };
+  const sunny = x => x.sun != null && x.sun >= SLOT * 0.5;
+  const now = nowSec();
+  const pick = st => COPY[st][Math.floor(now / 600) % COPY[st].length];
+  if (dry(all[0])) {
+    const n = all.findIndex(x => !dry(x));
+    const target = n < 0 ? null : all[n].start;
+    const left = target == null ? Infinity : (target - now) / 60;
+    let st = left > 120 ? (sunny(all[0]) ? 'sun' : 'dry') : left > 30 ? 'soon' : left > 15 ? 'go' : 'run';
+    const [head, a0] = pick(st);
+    let aside = a0;
+    if (st === 'soon') aside = `Ab ${fmt(target)} regnet es.`;
+    if (st === 'go') aside = `In ${Math.round(left)} Minuten regnet es.`;
+    if (st === 'run') aside = `Regen ab ${fmt(target)}. Das reicht knapp.`;
+    if ((st === 'dry' || st === 'sun') && target != null) aside += ` Regen erst ab ${fmt(target)}.`;
+    if ((st === 'dry' || st === 'sun') && target == null) aside += ' Kein Regen in Sicht.';
+    if (st === 'sun') {
+      // bei Sonne: Countdown bis die Sonne weg ist
+      const e = all.findIndex(x => !sunny(x) || !dry(x));
+      const sunEnd = e < 0 ? null : all[e].start;
+      if (sunEnd != null && (target == null || sunEnd < target)) return { s: st, head, aside: aside + ` Sonne bis ${fmt(sunEnd)}.`, target: sunEnd, label: 'Sonne noch' };
+    }
+    return { s: st, head, aside, target, label: target != null ? 'bis Regen' : '', horizon: Math.floor((all[all.length - 1].end - now) / 3600) };
   }
-  const i = s.findIndex(dry);
-  if (i < 0) return { t: `Regen, die nächsten ${hours} Stunden.`, cls: 'wet', sub: 'Kein trockenes Fenster in Sicht. Nimm den Schirm mit.' };
+  const i = all.findIndex(dry);
+  const [head] = pick(i < 0 ? 'wet' : 'wait');
+  if (i < 0) return { s: 'wet', head, aside: `Kein trockenes Fenster bis ${fmt(all[all.length - 1].end)}.`, target: null, horizon: Math.floor((all[all.length - 1].end - now) / 3600) };
   let n = i;
-  while (n < s.length && dry(s[n])) n++;
+  while (n < all.length && dry(all[n])) n++;
   const mins = (n - i) * 15;
-  const dur = n === s.length ? 'bis mindestens ' + fmt(s[n - 1].end) : `für ${mins} Min`;
-  return { t: `Trocken ab ${fmt(s[i].start)} ${dur}.`, cls: 'wet', sub: `Bis dahin Regen, jetzt ${numCH(s[0].mm)} mm pro Viertelstunde.` };
+  const dur = n === all.length ? 'bis auf Weiteres' : mins >= 120 ? `für ${Math.round(mins / 60)} Stunden` : `für ${mins} Minuten`;
+  return { s: 'wait', head, aside: `Ab ${fmt(all[i].start)} trocken, ${dur}.`, target: all[i].start, label: 'bis trocken' };
 }
 /* Sonne hier und jetzt */
 function sunNowText(s) {
@@ -515,35 +453,108 @@ function sunNowText(s) {
   if (sunny(s[0])) {
     let n = 0;
     while (n < s.length && sunny(s[n])) n++;
-    return { on: true, t: n === s.length ? 'Hier und jetzt scheint die Sonne, die nächsten 2 Stunden.' : `Hier und jetzt scheint die Sonne, bis etwa ${fmt(s[n - 1].end)}.` };
+    return { on: true, t: n === s.length ? 'Hier und jetzt Sonne. Die nächsten 2 Stunden.' : `Hier und jetzt Sonne, bis etwa ${fmt(s[n - 1].end)}.` };
   }
   const i = s.findIndex(sunny);
-  if (i > 0) return { on: false, t: `Gerade keine Sonne hier, ab etwa ${fmt(s[i].start)}.` };
+  if (i > 0) return { on: false, t: `Sonne hier ab etwa ${fmt(s[i].start)}. Oder anderswo →` };
   if (s[0].day === 0) return null;
-  return { on: false, t: 'Hier gerade keine Sonne. Tippe, um zu sehen, wo sie scheint.' };
+  return { on: false, t: 'Hier keine Sonne. Wo sie scheint →' };
 }
 function levelFor(mm) { return mm <= 0 ? 0 : Math.max(.08, Math.min(1, Math.log1p(mm * 4) / Math.log1p(16))); }
 
+/* Wettersymbol (WMO-Code von Open-Meteo) */
+const CLOUD = 'M6.5 18h10a3.5 3.5 0 0 0 .6-6.95A5 5 0 0 0 7.4 10.1 4 4 0 0 0 6.5 18z';
+const CLOUD_UP = 'M6.5 14h10a3.5 3.5 0 0 0 .6-6.95A5 5 0 0 0 7.4 6.1 4 4 0 0 0 6.5 14z';
+const WX = {
+  sun: ['Sonnig', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'],
+  moon: ['Klar', '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'],
+  partly: ['Teils bewölkt', '<circle cx="8" cy="8" r="3"/><path d="M8 2v1.2M2 8h1.2M3.8 3.8l.9.9M12.2 3.8l-.9.9"/><path d="M9.5 20h8a3 3 0 0 0 .5-5.96A4.4 4.4 0 0 0 9.8 13 3.5 3.5 0 0 0 9.5 20z"/>'],
+  partlyn: ['Teils bewölkt', '<path d="M12 9.5A5 5 0 1 1 6 3.2a4 4 0 0 0 6 6.3z"/><path d="M9.5 20h8a3 3 0 0 0 .5-5.96A4.4 4.4 0 0 0 9.8 13 3.5 3.5 0 0 0 9.5 20z"/>'],
+  cloud: ['Bewölkt', `<path d="${CLOUD}"/>`],
+  fog: ['Nebel', '<path d="M3 8h18M6 12h12M3 16h18M7 20h10"/>'],
+  drizzle: ['Niesel', `<path d="${CLOUD_UP}"/><path d="M8 18.5v.01M12 20v.01M16 18.5v.01"/>`],
+  rain: ['Regen', `<path d="${CLOUD_UP}"/><path d="M8.5 17l-1.2 4M12.5 17l-1.2 4M16.5 17l-1.2 4"/>`],
+  snow: ['Schnee', `<path d="${CLOUD_UP}"/><path d="M8 18v.01M12 18v.01M16 18v.01M10 21.5v.01M14 21.5v.01"/>`],
+  storm: ['Gewitter', `<path d="${CLOUD_UP}"/><path d="M13 15l-3 4h3.5l-2.5 4"/>`]
+};
+function wxKind(code, day) {
+  if (code == null) return null;
+  if (code === 0) return day === 0 ? 'moon' : 'sun';
+  if (code <= 2) return day === 0 ? 'partlyn' : 'partly';
+  if (code === 3) return 'cloud';
+  if (code === 45 || code === 48) return 'fog';
+  if (code >= 51 && code <= 57) return 'drizzle';
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if (code >= 95) return 'storm';
+  return 'cloud';
+}
 function renderTemp() {
   const el = $('temp');
   if (!state.temp) { el.hidden = true; return; }
   el.hidden = false;
+  const k = wxKind(state.temp.code, state.temp.day);
+  $('wxIcon').innerHTML = k ? `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">${WX[k][1]}</svg>` : '';
   $('tempNow').textContent = `${Math.round(state.temp.t)}°`;
   $('tempFeel').textContent = state.temp.feel != null ? `gefühlt ${Math.round(state.temp.feel)}°` : '';
-  el.title = `Temperatur jetzt ${numCH(state.temp.t)} °C`;
+  el.title = `${k ? WX[k][0] + ', ' : ''}${numCH(state.temp.t)} °C`;
+  el.setAttribute('aria-label', el.title + (state.temp.feel != null ? `, gefühlt ${numCH(state.temp.feel)} °C` : ''));
 }
+
+/* Countdown wie bei Leave Now */
+let verdictNow = null, rot = 45, lastTurn = Date.now();
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function setClock(sec, horizon) {
+  $('clock').classList.toggle('nocolon', sec == null && !!horizon);
+  if (sec == null && horizon) { $('mm').textContent = horizon + 'h'; $('ss').textContent = '+'; $('clock').style.setProperty('--w', ((String(horizon).length + 2) * .66).toFixed(2)); return; }
+  if (sec == null) { $('mm').textContent = '–'; $('ss').textContent = '––'; $('clock').style.setProperty('--w', '2.8'); return; }
+  const s = Math.max(0, Math.floor(sec)), m = Math.floor(s / 60);
+  const a = m >= 100 ? Math.floor(m / 60) + 'h' : String(m), b = String(m >= 100 ? m % 60 : s % 60).padStart(2, '0');
+  $('mm').textContent = a; $('ss').textContent = b;
+  $('clock').style.setProperty('--w', ((a.length + 2) * .66 + .42).toFixed(2));
+}
+function tick() {
+  if (!verdictNow) return;
+  const v = verdictNow;
+  setClock(v.target != null ? v.target - Date.now() / 1000 : null, v.horizon);
+  $('clock').setAttribute('aria-label', v.target != null ? `${v.label}: ${fmt(v.target)}` : v.horizon ? `mindestens ${v.horizon} Stunden so` : 'kein Wechsel in Sicht');
+  $('clockLabel').textContent = v.target != null ? `${v.label}, ${fmt(v.target)}` : v.horizon ? `mindestens ${v.horizon} Stunden so` : '';
+  if (!still.matches) {
+    const every = URGENT.includes(v.s) ? 1000 : 10000;
+    if (Date.now() - lastTurn >= every) { rot += 45; lastTurn = Date.now(); $('clock').style.setProperty('--rot', rot + 'deg'); }
+  }
+  // Wechsel erreicht: neu beurteilen
+  if (v.target != null && v.target <= nowSec()) render();
+}
+setInterval(tick, 1000);
+
+function applyTheme() {
+  let s;
+  if (activeTab === 'radar') s = 'radar';
+  else if (activeTab === 'sonne') s = sunResult && sunResult.pick && sunResult.kind !== 'brightest' ? 'found' : 'search';
+  else s = verdictNow ? verdictNow.s : 'setup';
+  document.body.dataset.s = s;
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.content = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#EFEDE8';
+}
+
 function render() {
   renderTemp();
-  const k = klartext(state.slots);
+  const now = nowSec();
+  state.all = (state.all || []).filter(x => x.end > now);
+  state.slots = state.all.slice(0, SLOTS);
+  const v = verdict(state.all);
+  verdictNow = v;
+  $('mood').innerHTML = '';
+  $('mood').append(v.head);
+  const as = document.createElement('span'); as.className = 'aside'; as.textContent = v.aside; $('mood').append(as);
+  tick();
+  applyTheme();
   const sn = sunNowText(state.slots);
-  document.body.className = k.cls + (sn && sn.on && k.cls === 'dry' ? ' sunny' : '');
   $('sunNow').hidden = !sn;
-  if (sn) { $('sunNowText').textContent = sn.t; $('sunNow').className = 'sunline' + (sn.on ? ' on' : ''); }
+  if (sn) $('sunNow').textContent = sn.t;
   $('tab-sonne').classList.toggle('has-sun', !!(sn && sn.on));
-  $('status').textContent = k.t;
-  $('status').className = 'status' + (k.cls === 'err' ? ' err' : '');
-  $('sub').textContent = k.sub || '';
-  $('locLabel').textContent = state.demo ? 'Demo-Modus' : (state.name || `${state.lat.toFixed(2)}, ${state.lon.toFixed(2)}`);
+  $('locLabel').textContent = state.demo ? 'Demo' : (state.name || `${state.lat.toFixed(2)}, ${state.lon.toFixed(2)}`);
   const g = $('gauge');
   const fresh = !g.children.length;
   g.innerHTML = '';
@@ -551,9 +562,9 @@ function render() {
   state.slots.forEach((s, i) => {
     const cell = document.createElement('div');
     cell.className = 'cell' + (i === 0 ? ' now' : '');
-    cell.title = `${fmt(s.start)}–${fmt(s.end)}: ${s.mm > 0 ? numCH(s.mm) + ' mm' : 'trocken'}`;
+    cell.title = `${fmt(s.start)}–${fmt(s.end)}: ${s.mm > 0 ? numCH(s.mm) + ' mm' : 'trocken'}${s.sun >= SLOT * .5 ? ', Sonne' : ''}`;
     const mm = document.createElement('span');
-    mm.className = 'mm tabnum';
+    mm.className = 'mm';
     mm.textContent = s.mm >= 0.05 ? numCH(s.mm) : '';
     const tube = document.createElement('div');
     tube.className = 'tube';
@@ -564,21 +575,20 @@ function render() {
     levels.push([lv, levelFor(s.mm)]);
     const st = document.createElement('i');
     st.className = 'sunt' + (s.sun != null && s.sun >= SLOT * 0.5 ? ' on' : '');
-    st.hidden = s.sun == null;
     const t = document.createElement('span');
-    t.className = 't tabnum';
+    t.className = 't';
     t.textContent = i === 0 ? 'jetzt' : fmt(s.start);
     cell.append(mm, tube, st, t);
     g.appendChild(cell);
   });
   requestAnimationFrame(() => requestAnimationFrame(() => levels.forEach(([el, h]) => { el.style.height = (h * 100) + '%'; })));
   const wetCount = state.slots.filter(s => s.mm >= state.threshold).length;
-  g.setAttribute('aria-label', `Nächste 2 Stunden: ${wetCount} von ${state.slots.length} Viertelstunden mit Niederschlag über der Schwelle.`);
+  g.setAttribute('aria-label', `Nächste 2 Stunden: ${wetCount} von ${state.slots.length} Viertelstunden mit Niederschlag. Rauten markieren Sonne.`);
 }
 
 function setLoading(on) {
   state.loading = on;
-  $('btnRefresh').classList.toggle('spin', on);
+  if (on) $('stand').textContent = 'Lädt …';
 }
 async function fetchForecast() {
   if (!state.demo && state.lat == null) { openSheet('Wähle zuerst einen Ort.'); return; }
@@ -588,14 +598,14 @@ async function fetchForecast() {
   try {
     if (state.demo) {
       tf = timeFormatter();
-      state.slots = demoSlots();
-      state.temp = { t: 3.4, feel: 0.6 };
+      state.all = demoSlots();
+      state.temp = { t: 3.4, feel: 0.6, code: 61, day: 1 };
     } else {
       const u = new URL(API_FORECAST);
       u.searchParams.set('latitude', state.lat.toFixed(4));
       u.searchParams.set('longitude', state.lon.toFixed(4));
       u.searchParams.set('minutely_15', 'precipitation,sunshine_duration,is_day');
-      u.searchParams.set('current', 'temperature_2m,apparent_temperature');
+      u.searchParams.set('current', 'temperature_2m,apparent_temperature,weather_code,is_day');
       u.searchParams.set('timeformat', 'unixtime');
       u.searchParams.set('timezone', 'auto');
       u.searchParams.set('forecast_days', '2');
@@ -606,31 +616,32 @@ async function fetchForecast() {
       state.tz = j.timezone || null;
       state.elev = j.elevation;
       const cur = j.current || {};
-      state.temp = cur.temperature_2m != null ? { t: cur.temperature_2m, feel: cur.apparent_temperature } : null;
+      state.temp = cur.temperature_2m != null ? { t: cur.temperature_2m, feel: cur.apparent_temperature, code: cur.weather_code, day: cur.is_day } : null;
       tf = timeFormatter(state.tz);
-      state.slots = slotsFromJson(j);
-      localStorage.setItem(LS.cache, JSON.stringify({ lat: state.lat, lon: state.lon, tz: state.tz, slots: state.slots, temp: state.temp, ts: Date.now() }));
+      state.all = slotsFromJson(j);
+      localStorage.setItem(LS.cache, JSON.stringify({ lat: state.lat, lon: state.lon, tz: state.tz, all: state.all, temp: state.temp, ts: Date.now() }));
     }
     render();
-    $('stand').textContent = `Stand ${fmt(nowSec())}`;
+    $('stand').textContent = `Stand ${fmt(nowSec())} · neu laden`;
     if (activeTab === 'radar') startRadar();
   } catch (e) {
-    if (!state.slots.length) { $('status').textContent = 'Keine Prognose.'; $('status').className = 'status err'; }
-    $('errorText').textContent = 'Die Prognose konnte nicht geladen werden. Prüfe deine Internetverbindung.';
+    if (!state.all || !state.all.length) { verdictNow = { s: 'wet', head: 'Kein Signal.', aside: 'Das Wetter hat nicht geantwortet.', target: null }; $('mood').innerHTML = 'Kein Signal.<span class="aside">Das Wetter hat nicht geantwortet. Prüfe die Verbindung.</span>'; tick(); applyTheme(); }
+    $('stand').textContent = 'Stand – · neu laden';
+    $('errorText').textContent = 'Offline.';
     $('error').hidden = false;
   } finally { setLoading(false); }
 }
 function tryRenderCache() {
   try {
     const c = JSON.parse(localStorage.getItem(LS.cache));
-    if (c && c.slots && c.slots.length && Date.now() - c.ts < 15 * 60 * 1000 &&
+    if (c && c.all && c.all.length && Date.now() - c.ts < 15 * 60 * 1000 &&
         Math.abs(c.lat - state.lat) < 0.01 && Math.abs(c.lon - state.lon) < 0.01) {
       state.tz = c.tz; tf = timeFormatter(c.tz); state.temp = c.temp || null;
       const now = nowSec();
-      state.slots = c.slots.filter(s => s.end > now);
-      if (!state.slots.length) return;
+      state.all = c.all.filter(s => s.end > now);
+      if (!state.all.length) return;
       render();
-      $('stand').textContent = 'Stand: zwischengespeichert';
+      $('stand').textContent = 'Stand: gespeichert';
     }
   } catch (e) { /* Cache ignorieren */ }
 }
@@ -645,7 +656,7 @@ function closeSheet() { if (sheet.open) sheet.close(); }
 function setHint(msg) { $('searchHint').textContent = msg; }
 function chooseLocation(lat, lon, name) {
   state.lat = lat; state.lon = lon; state.name = name;
-  state.slots = [];
+  state.slots = []; state.all = []; verdictNow = null;
   saveLoc();
   closeSheet();
   resetSunny();
@@ -1041,7 +1052,7 @@ async function nameFor(c) {
 }
 
 let sunResult = null, sunSelected = null;
-function resetSunny() { sunResult = null; sunTip = null; $('sunBox').hidden = true; $('sunStatus').textContent = ''; }
+function resetSunny() { sunResult = null; sunTip = null; $('sunBox').hidden = true; $('sunIntro').hidden = false; $('btnSunny').textContent = 'Sonne suchen'; $('sunStatus').textContent = ''; if (typeof activeTab !== 'undefined') applyTheme(); }
 function readSunnyCache(lat, lon) {
   try {
     const c = JSON.parse(localStorage.getItem(LS.sunny));
@@ -1094,6 +1105,15 @@ function showSunny(sel) {
   if (!res) return;
   sunSelected = sel;
   $('sunBox').hidden = false;
+  $('sunIntro').hidden = true;
+  $('btnSunny').textContent = 'Neu suchen';
+  applyTheme();
+  const big = $('sunBig');
+  big.innerHTML = '';
+  if (sel && res.kind !== 'none') {
+    big.append(`${Math.round(sel.sunMin)}′`);
+    const sm = document.createElement('small'); sm.textContent = `Minuten Sonne von ${SUN.stay}`; big.append(sm);
+  }
   const pre = $('sunPre'), name = $('sunName'), where = $('sunWhere'), why = $('sunWhy'), links = $('sunLinks');
   const morning = res.mode === 'morning';
   const dw = sel ? dayWord(sel.arrive) : 'Morgen';
@@ -1170,7 +1190,7 @@ function showSunny(sel) {
     const mn = more.place ? more.place.name : 'Ort wird gesucht …';
     mb.innerHTML = '';
     const t = document.createElement('span');
-    const b = document.createElement('b'); b.textContent = 'Mehr Sonne: ';
+    const b = document.createElement('b'); b.textContent = 'Oder mehr Sonne: ';
     t.append(b, `${mn}, ${Math.round(more.sunMin)} statt ${Math.round(res.pick.sunMin)} Minuten. ${more.d < 10 ? numCH(more.d) : intCH(more.d)} km Richtung ${compass(more.brg)}, ca. ${more.travel} Min Fahrt.`);
     mb.appendChild(t);
     mb.onclick = () => showSunny(more);
@@ -1184,10 +1204,10 @@ function renderAlts() {
   box.innerHTML = '';
   if (all.length < 2) { box.hidden = true; return; }
   box.hidden = false;
-  const p = document.createElement('p'); p.textContent = 'Ziele zur Auswahl'; box.appendChild(p);
+  const p = document.createElement('p'); p.textContent = 'Ziele'; box.appendChild(p);
   all.forEach(c => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'alt';
+    b.type = 'button'; b.className = 'altrow';
     if (c === sunSelected) b.setAttribute('aria-current', 'true');
     const left = document.createElement('span');
     const nm = document.createElement('b');
@@ -1196,7 +1216,7 @@ function renderAlts() {
     sm.textContent = c.d === 0 ? 'keine Fahrt' : `${c.peak ? c.peak.kind + ', ' : ''}${c.d < 10 ? numCH(c.d) : intCH(c.d)} km ${compassShort(c.brg)}, ca. ${c.travel} Min${c.tag ? ', ' + c.tag : ''}`;
     left.append(nm, sm);
     const pct = document.createElement('span'); pct.className = 'pct tabnum';
-    pct.textContent = `${Math.round(c.sunMin)} Min Sonne`;
+    pct.textContent = `${Math.round(c.sunMin)}′`;
     b.append(left, pct);
     b.addEventListener('click', () => showSunny(c));
     box.appendChild(b);
@@ -1231,8 +1251,7 @@ function unprojectPx(x, y, z) {
   const n = 256 * 2 ** z;
   return { lon: x / n * 360 - 180, lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) / DEG };
 }
-function baseLayer() {
-  const dark = prefersDark();
+function baseLayer(dark) {
   if (CARTO_KEY) return {
     url: (z, x, y, r) => `https://basemaps.cartocdn.com/rastertiles/${dark ? 'dark_all' : 'light_all'}/${z}/${x}/${y}${r}.png?key=${encodeURIComponent(CARTO_KEY)}`,
     max: 19, alpha: dark ? .9 : .85, retina: true
@@ -1447,11 +1466,11 @@ function drawSunOverlay(ctx, m) {
     ctx.beginPath();
     if (k.peak) { ctx.moveTo(p.x, p.y - r * 1.25); ctx.lineTo(p.x + r * 1.1, p.y + r * .85); ctx.lineTo(p.x - r * 1.1, p.y + r * .85); ctx.closePath(); }
     else ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = k.dry ? mixHex('#a7b0bb', sun, k.frac) : rain;
+    ctx.fillStyle = k.dry ? mixHex('#B9B4AA', sun, k.frac) : rain;
     ctx.globalAlpha = 0.85;
     ctx.fill();
     ctx.globalAlpha = 1;
-    if (k.peak) { ctx.lineWidth = 1.2; ctx.strokeStyle = pane; ctx.stroke(); }
+    ctx.lineWidth = 1.2; ctx.strokeStyle = ink; ctx.stroke();
   });
   const label = (text, x, y) => {
     ctx.font = '700 13px ' + getComputedStyle(document.body).fontFamily;
@@ -1460,8 +1479,9 @@ function drawSunOverlay(ctx, m) {
     if (lx + tw + 12 > m.w - 56) lx = x - 16 - tw - 12;
     lx = Math.max(4, lx); ly = Math.max(4, Math.min(m.h - 28, ly));
     ctx.fillStyle = pane; ctx.globalAlpha = .94;
-    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(lx, ly, tw + 12, 24, 12); else ctx.rect(lx, ly, tw + 12, 24); ctx.fill();
-    ctx.globalAlpha = 1; ctx.fillStyle = ink; ctx.fillText(text, lx + 6, ly + 16.5);
+    ctx.fillRect(lx, ly, tw + 12, 24);
+    ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.strokeRect(lx, ly, tw + 12, 24);
+    ctx.fillStyle = ink; ctx.fillText(text, lx + 6, ly + 16.5);
   };
   const o = res.origin, po = m.toScreen(o.lat, o.lon);
   const sel = sunSelected;
@@ -1469,12 +1489,11 @@ function drawSunOverlay(ctx, m) {
     const tgt = sel.place || sel, ps = m.toScreen(tgt.lat, tgt.lon);
     ctx.setLineDash([5, 5]); ctx.lineWidth = 2; ctx.strokeStyle = ink;
     ctx.beginPath(); ctx.moveTo(po.x, po.y); ctx.lineTo(ps.x, ps.y); ctx.stroke(); ctx.setLineDash([]);
-    ctx.beginPath(); ctx.arc(ps.x, ps.y, 12, 0, Math.PI * 2);
-    ctx.fillStyle = sun; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = ink; ctx.stroke();
+    ctx.save(); ctx.translate(ps.x, ps.y); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = sun; ctx.fillRect(-10, -10, 20, 20); ctx.lineWidth = 3; ctx.strokeStyle = ink; ctx.strokeRect(-10, -10, 20, 20); ctx.restore();
     if (sel.place) label(sel.place.name, ps.x, ps.y);
   }
-  ctx.beginPath(); ctx.arc(po.x, po.y, 7, 0, Math.PI * 2);
-  ctx.fillStyle = ink; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = pane; ctx.stroke();
+  ctx.fillStyle = ink; ctx.fillRect(po.x - 6, po.y - 6, 12, 12); ctx.lineWidth = 3; ctx.strokeStyle = pane; ctx.strokeRect(po.x - 6, po.y - 6, 12, 12);
   if (sunTip) {
     const q = m.toScreen(sunTip.lat, sunTip.lon);
     const km = sunTip.d < 10 ? numCH(sunTip.d) : intCH(sunTip.d);
@@ -1499,7 +1518,6 @@ function showRadarFrame() {
   $('radarKind').textContent = isCast ? 'Prognose' : 'gemessen';
   const pos = $('radarPos');
   pos.style.width = ((radar.idx + 1) / radar.frames.length * 100) + '%';
-  pos.className = isCast ? 'cast' : '';
 }
 async function startRadar() {
   stopRadar();
@@ -1508,12 +1526,13 @@ async function startRadar() {
   const lat = state.lat != null ? state.lat : FALLBACK.lat, lon = state.lon != null ? state.lon : FALLBACK.lon;
   if (!radarMap) {
     radarMap = new TileMap($('radar'), { lat, lon, zoom: 7, minZoom: 3, maxZoom: 12 });
+    radarMap.layers[0] = baseLayer(true);
     radar.layer = { url: () => '', max: 7, alpha: .8, noParent: true };   // RainViewer gratis: bis Zoom 7
     radarMap.layers.push(radar.layer);
     radarMap.draws.push((ctx, m) => {
       const p = m.toScreen(radarMap.home.lat, radarMap.home.lon);
       ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = cssVar('--ink'); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = cssVar('--pane'); ctx.stroke();
+      ctx.fillStyle = '#EFEDE8'; ctx.fillRect(p.x - 6, p.y - 6, 12, 12); ctx.lineWidth = 3; ctx.strokeStyle = '#0D0D0D'; ctx.strokeRect(p.x - 6, p.y - 6, 12, 12);
     });
   } else {
     radarMap.resize();
@@ -1622,6 +1641,7 @@ function setTab(name, focus) {
   if (focus) $('tab-' + name).focus();
   try { localStorage.setItem('tf.tab', name); } catch (e) { /* egal */ }
   if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+  applyTheme();
   if (name === 'radar') startRadar(); else stopRadar();
   if (name === 'sonne') { if (sunMap) { sunMap.resize(); } drawSunMap(); }
 }
@@ -1644,7 +1664,7 @@ document.querySelectorAll('#thr button').forEach(b => b.addEventListener('click'
   state.threshold = parseFloat(b.dataset.v);
   localStorage.setItem(LS.thr, String(state.threshold));
   syncThr();
-  if (state.slots.length) render();
+  if (state.all && state.all.length) render();
 }));
 syncThr();
 
@@ -1674,8 +1694,7 @@ function boot() {
     if (c.name === 'Dein Standort') tryGeo(false);
     return;
   }
-  $('status').textContent = 'Wo bist du?';
-  $('sub').textContent = 'Erlaube den Standort oder such deinen Ort.';
+  $('mood').innerHTML = 'Wo bist du?<span class="aside">Erlaube den Standort oder such deinen Ort.</span>';
   openSheet('Standort wird bestimmt …');
   tryGeo(false);
 }

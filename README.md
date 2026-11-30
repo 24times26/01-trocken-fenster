@@ -47,6 +47,7 @@ Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Mode
 - Aktive Prompting-Zeit: 1 Session
 - Von Hand korrigiert: nein
 - Überarbeitung (Claude Opus 5.5): neues Design (hell/dunkel), Ortssuche als Sheet, Sonnen-Algorithmus v2, Zeitzonen-Fehler behoben (Balken «jetzt» zeigte die Prognose von in 1 h)
+- Design von Tür 4 (Leave Now) übernommen: Zustandsfarbe über die ganze Fläche, Schrift Zuricc (SIL OFL, `fonts/`), Countdown bis Regen bzw. trocken, Wettersymbol neben der Temperatur, Reiter unten
 - Testen ohne Standort: `?demo`
 
 ## Grundkarte und API-Key

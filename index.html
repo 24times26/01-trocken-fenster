@@ -76,9 +76,9 @@ footer a { color: var(--accent); }
   </header>
 
   <section id="searchPanel" class="search" hidden>
-    <p id="searchHint">Such deinen Ort:</p>
+    <p id="searchHint">Such deinen Ort oder deine PLZ:</p>
     <div class="row">
-      <input id="q" type="search" placeholder="Ort suchen, z. B. Zürich" autocomplete="off" enterkeyhint="search" aria-label="Ort suchen">
+      <input id="q" type="search" placeholder="Ort oder PLZ, z. B. Zürich oder 8000" autocomplete="off" enterkeyhint="search" aria-label="Ort oder PLZ suchen">
       <button id="btnGeo" type="button" class="btn">📍 Mein Standort</button>
     </div>
     <div id="results" class="results"></div>
@@ -115,6 +115,7 @@ footer a { color: var(--accent); }
 'use strict';
 const API_FORECAST = 'https://api.open-meteo.com/v1/forecast';
 const API_GEO = 'https://geocoding-api.open-meteo.com/v1/search';
+const API_PLZ = 'https://api.zippopotam.us/ch/';
 const SLOT = 900, SLOTS = 8, WINDOW_MIN = SLOTS * 15;
 const LS = { loc: 'tf.loc', thr: 'tf.threshold', cache: 'tf.cache' };
 const params = new URLSearchParams(location.search);
@@ -300,11 +301,29 @@ qEl.addEventListener('input', () => {
   }, 350);
 });
 async function search(v) {
+  const isPlz = /^\d{4,5}$/.test(v);
   try {
-    const r = await fetch(`${API_GEO}?name=${encodeURIComponent(v)}&count=5&language=de&format=json`);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    const list = j.results || [];
+    let list = [];
+    if (isPlz) {
+      try {
+        const r = await fetch(API_PLZ + encodeURIComponent(v));
+        if (r.ok) {
+          const j = await r.json();
+          list = (j.places || []).map(p => ({
+            name: `${p['place name']} ${j['post code']}`,
+            latitude: parseFloat(p.latitude),
+            longitude: parseFloat(p.longitude),
+            country: 'CH'
+          })).filter(p => !isNaN(p.latitude) && !isNaN(p.longitude));
+        }
+      } catch (e) { /* Fallback auf Namenssuche */ }
+    }
+    if (!list.length) {
+      const r = await fetch(`${API_GEO}?name=${encodeURIComponent(v)}&count=5&language=de&format=json`);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      list = j.results || [];
+    }
     resultsEl.innerHTML = '';
     if (!list.length) { resultsEl.innerHTML = '<p class="muted">Keine Treffer.</p>'; return; }
     list.forEach(p => {

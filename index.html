@@ -55,7 +55,13 @@ select, .btn {
 .error button { margin-top: 8px; background: none; border: 1px solid var(--err); color: var(--err); padding: 0 16px; }
 .search { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
 .search p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
-.row { display: flex; gap: 8px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row2 { margin-top: 8px; }
+.unit { color: var(--muted); font-size: 14px; }
+.radarWrap { margin-top: 14px; text-align: center; }
+#radarBox { margin-top: 10px; }
+#radar { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #0b1220; }
+#radarInfo { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 .row input {
   flex: 1; min-width: 0; min-height: 44px; font: inherit; color: var(--text);
   background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px;
@@ -79,6 +85,42 @@ footer a { color: var(--accent); }
     <p id="searchHint">Such deinen Ort oder deine PLZ:</p>
     <div class="row">
       <input id="q" type="search" placeholder="Ort oder PLZ, z. B. Zürich oder 8000" autocomplete="off" enterkeyhint="search" aria-label="Ort oder PLZ suchen">
+    </div>
+    <div class="row row2">
+      <span class="unit">PLZ-Land</span>
+      <select id="country" aria-label="Land für die PLZ-Suche">
+        <option value="ch" selected>CH</option>
+        <option value="de">DE</option>
+        <option value="at">AT</option>
+        <option value="li">LI</option>
+        <option value="fr">FR</option>
+        <option value="it">IT</option>
+        <option value="es">ES</option>
+        <option value="pt">PT</option>
+        <option value="nl">NL</option>
+        <option value="be">BE</option>
+        <option value="lu">LU</option>
+        <option value="gb">GB</option>
+        <option value="ie">IE</option>
+        <option value="us">US</option>
+        <option value="ca">CA</option>
+        <option value="au">AU</option>
+        <option value="nz">NZ</option>
+        <option value="se">SE</option>
+        <option value="no">NO</option>
+        <option value="dk">DK</option>
+        <option value="fi">FI</option>
+        <option value="pl">PL</option>
+        <option value="cz">CZ</option>
+        <option value="sk">SK</option>
+        <option value="hu">HU</option>
+        <option value="jp">JP</option>
+        <option value="in">IN</option>
+        <option value="br">BR</option>
+        <option value="mx">MX</option>
+        <option value="ar">AR</option>
+        <option value="za">ZA</option>
+      </select>
       <button id="btnGeo" type="button" class="btn">📍 Mein Standort</button>
     </div>
     <div id="results" class="results"></div>
@@ -88,6 +130,14 @@ footer a { color: var(--accent); }
   <p id="sub" class="sub"></p>
 
   <section id="bars" class="bars" aria-label="Niederschlag in 15-Minuten-Schritten für die nächsten 2 Stunden"></section>
+
+  <section class="radarWrap">
+    <button id="btnRadar" type="button" class="btn" aria-expanded="false">🌧️ Radar letzte 2 h</button>
+    <div id="radarBox" hidden>
+      <canvas id="radar" width="480" height="260" aria-label="Niederschlagsradar der letzten 2 Stunden"></canvas>
+      <p id="radarInfo"></p>
+    </div>
+  </section>
 
   <section class="controls">
     <label for="thr">Trocken unter</label>
@@ -115,14 +165,16 @@ footer a { color: var(--accent); }
 'use strict';
 const API_FORECAST = 'https://api.open-meteo.com/v1/forecast';
 const API_GEO = 'https://geocoding-api.open-meteo.com/v1/search';
-const API_PLZ = 'https://api.zippopotam.us/ch/';
+const API_PLZ = 'https://api.zippopotam.us/';
+const API_RADAR = 'https://api.rainviewer.com/public/weather-maps.json';
+const TILE_HOST = 'https://tilecache.rainviewer.com';
 const SLOT = 900, SLOTS = 8, WINDOW_MIN = SLOTS * 15;
-const LS = { loc: 'tf.loc', thr: 'tf.threshold', cache: 'tf.cache' };
+const LS = { loc: 'tf.loc', thr: 'tf.threshold', cache: 'tf.cache', country: 'tf.country' };
 const params = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
 const statusEl = $('status'), subEl = $('sub'), barsEl = $('bars'), standEl = $('stand'),
       errEl = $('error'), errText = $('errorText'), panel = $('searchPanel'), hintEl = $('searchHint'),
-      qEl = $('q'), resultsEl = $('results'), locEl = $('locLabel'), thrEl = $('thr');
+      qEl = $('q'), resultsEl = $('results'), locEl = $('locLabel'), thrEl = $('thr'), countryEl = $('country');
 
 const storedThr = parseFloat(localStorage.getItem(LS.thr));
 const state = {
@@ -250,6 +302,7 @@ async function fetchForecast() {
       localStorage.setItem(LS.cache, JSON.stringify({ lat: state.lat, lon: state.lon, offset: parsed.offset, slots: parsed.slots, ts: Date.now() }));
     }
     render();
+    if (radarState.open) startRadar();
     standEl.textContent = `Stand: ${clockNow()} · nächste 2 Stunden`;
   } catch (e) {
     if (!state.slots.length) statusEl.textContent = '';
@@ -306,14 +359,15 @@ async function search(v) {
     let list = [];
     if (isPlz) {
       try {
-        const r = await fetch(API_PLZ + encodeURIComponent(v));
+        const r = await fetch(`${API_PLZ}${countryEl.value}/${encodeURIComponent(v)}`);
         if (r.ok) {
           const j = await r.json();
+          const cc = (j['country abbreviation'] || countryEl.value).toUpperCase();
           list = (j.places || []).map(p => ({
             name: `${p['place name']} ${j['post code']}`,
             latitude: parseFloat(p.latitude),
             longitude: parseFloat(p.longitude),
-            country: 'CH'
+            country: cc
           })).filter(p => !isNaN(p.latitude) && !isNaN(p.longitude));
         }
       } catch (e) { /* Fallback auf Namenssuche */ }
@@ -356,6 +410,88 @@ thrEl.addEventListener('change', () => {
   localStorage.setItem(LS.thr, String(state.threshold));
   render();
 });
+
+const storedCountry = localStorage.getItem(LS.country);
+if (storedCountry) countryEl.value = storedCountry;
+countryEl.addEventListener('change', () => {
+  localStorage.setItem(LS.country, countryEl.value);
+  const v = qEl.value.trim();
+  if (/^\d{4,5}$/.test(v)) search(v);
+});
+
+const radarState = { open: false, frames: [], idx: 0, timer: null, lat: null, lon: null, nowcastFrom: 0 };
+$('btnRadar').addEventListener('click', () => {
+  radarState.open = !radarState.open;
+  $('radarBox').hidden = !radarState.open;
+  $('btnRadar').setAttribute('aria-expanded', String(radarState.open));
+  $('btnRadar').textContent = radarState.open ? '🌧️ Radar schliessen' : '🌧️ Radar letzte 2 h';
+  if (radarState.open) startRadar(); else stopRadar();
+});
+function stopRadar() {
+  if (radarState.timer) { clearInterval(radarState.timer); radarState.timer = null; }
+}
+async function startRadar() {
+  const info = $('radarInfo');
+  stopRadar();
+  if (!state.lat && !state.demo) { info.textContent = 'Bitte zuerst einen Standort wählen.'; return; }
+  radarState.lat = state.lat != null ? state.lat : 47.3769;
+  radarState.lon = state.lon != null ? state.lon : 8.5417;
+  info.textContent = 'Lade Radar …';
+  try {
+    const r = await fetch(API_RADAR);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const past = ((j.radar && j.radar.past) || []).slice(-12);
+    const nowcast = ((j.radar && j.radar.nowcast) || []).slice(0, 6);
+    radarState.frames = past.concat(nowcast);
+    radarState.nowcastFrom = past.length;
+    if (!radarState.frames.length) throw new Error('keine Frames');
+    radarState.idx = radarState.frames.length - 1;
+    await drawRadarFrame();
+    radarState.timer = setInterval(() => {
+      if (document.hidden) return;
+      radarState.idx = (radarState.idx + 1) % radarState.frames.length;
+      drawRadarFrame();
+    }, 450);
+  } catch (e) {
+    info.textContent = 'Radar konnte nicht geladen werden (api.rainviewer.com).';
+  }
+}
+function projectPx(lat, lon, z) {
+  const n = Math.pow(2, z) * 256;
+  const s = Math.sin(lat * Math.PI / 180);
+  return { x: (lon + 180) / 360 * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n };
+}
+async function drawRadarFrame() {
+  const f = radarState.frames[radarState.idx];
+  if (!f) return;
+  const cv = $('radar'), ctx = cv.getContext('2d');
+  const z = 6, c = projectPx(radarState.lat, radarState.lon, z);
+  const w = cv.width, h = cv.height;
+  ctx.fillStyle = '#0b1220';
+  ctx.fillRect(0, 0, w, h);
+  const x0 = Math.floor((c.x - w / 2) / 256), x1 = Math.floor((c.x + w / 2) / 256);
+  const y0 = Math.floor((c.y - h / 2) / 256), y1 = Math.floor((c.y + h / 2) / 256);
+  const max = Math.pow(2, z);
+  const jobs = [];
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+    if (tx < 0 || ty < 0 || tx >= max || ty >= max) continue;
+    jobs.push(new Promise(res => {
+      const img = new Image();
+      img.onload = () => { ctx.drawImage(img, tx * 256 - c.x + w / 2, ty * 256 - c.y + h / 2); res(); };
+      img.onerror = () => res();
+      img.src = `${TILE_HOST}${f.path}/256/${z}/${tx}/${ty}/2/1_1.png`;
+    }));
+  }
+  await Promise.all(jobs);
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, 5, 0, 7);
+  ctx.fill();
+  const d = new Date(f.time * 1000);
+  const hh = String(d.getHours()).padStart(2, '0'), mi = String(d.getMinutes()).padStart(2, '0');
+  $('radarInfo').textContent = `${hh}:${mi} Uhr · ${radarState.idx >= radarState.nowcastFrom ? 'Nowcast' : 'Radar'} · Bild ${radarState.idx + 1}/${radarState.frames.length}`;
+}
 
 function boot() {
   if (state.demo) { fetchForecast(); return; }

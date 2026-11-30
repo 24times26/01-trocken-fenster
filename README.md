@@ -17,8 +17,8 @@
 ## Optionale Ziel-Funktionen
 
 - [x] Ortssuche weltweit: Länder-Dropdown für PLZ (zippopotam.us) neben Open-Meteo Geocoding
-- [x] Radar-Karte: letzte ~2 h + Nowcast (RainViewer, weltweit, inkl. MeteoSchweiz-Radar)
-- [x] Nächster sonniger Ort: Raster um den Standort (8/20/40 km), Open-Meteo-Stundenwerte (Niederschlag + Wolken), Name via Nominatim, inkl. Karten-Links (Google Maps / OpenStreetMap / geo:-URI für die Default-Karten-App)
+- [x] Radar-Karte: letzte ~2 h + Nowcast (RainViewer) auf einer Grundkarte (CARTO/OSM)
+- [x] Sonne in der Nähe (v2): ~100 Punkte auf Ringen von 6–72 km, Open-Meteo-15-Min-Sonnenscheindauer. Bewertet wird die Sonne **bei deiner Ankunft** (geschätzte Fahrzeit) für 90 Min, nicht die Sonne jetzt. Räumliche Glättung gegen Modell-Ausreisser, gewählt wird der **nächste** Ort mit ≥ 60 % Sonne und ohne Regen, dazu sonnigere Alternativen in anderen Richtungen. Abends wird automatisch für morgen früh gesucht. Höhe und Nebel-Hinweis, Karte mit allen geprüften Punkten, Routenlink (Google Maps, Apple Karten bzw. geo:, OpenStreetMap)
 - [ ] Weg-Modus: Start und Dauer eingeben → «passt» / «nimm den Schirm»
 - [ ] Gespeicherte Orte (Zuhause, Büro, Schule)
 - [ ] Schnee und Eisregen unterscheiden
@@ -41,5 +41,7 @@ Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Mode
 - Modell(e): mistral-large-4-0 (via Vibe Code)
 - Aktive Prompting-Zeit: 1 Session
 - Von Hand korrigiert: nein
+- Überarbeitung (Claude Opus 5.5): neues Design (hell/dunkel), Ortssuche als Sheet, Sonnen-Algorithmus v2, Zeitzonen-Fehler behoben (Balken «jetzt» zeigte die Prognose von in 1 h)
+- Testen ohne Standort: `?demo`
 - Bester Prompt: `PROMPT.md` unverändert
 - Link: https://24times26.github.io/01-trocken-fenster/

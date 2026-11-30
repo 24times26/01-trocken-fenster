@@ -18,7 +18,8 @@
 
 - [x] Ortssuche weltweit: Länder-Dropdown für PLZ (zippopotam.us) neben Open-Meteo Geocoding
 - [x] Radar-Karte: letzte ~2 h + Nowcast (RainViewer) auf einer Grundkarte (CARTO/OSM)
-- [x] Sonne in der Nähe (v2): ~100 Punkte auf Ringen von 6–72 km, Open-Meteo-15-Min-Sonnenscheindauer. Bewertet wird die Sonne **bei deiner Ankunft** (geschätzte Fahrzeit) für 90 Min, nicht die Sonne jetzt. Räumliche Glättung gegen Modell-Ausreisser, gewählt wird der **nächste** Ort mit ≥ 60 % Sonne und ohne Regen, dazu sonnigere Alternativen in anderen Richtungen. Abends wird automatisch für morgen früh gesucht. Höhe und Nebel-Hinweis, Karte mit allen geprüften Punkten, Routenlink (Google Maps, Apple Karten bzw. geo:, OpenStreetMap)
+- [x] Sonne in der Nähe (v2): Raster von 3–72 km plus benannte **Gipfel und Aussichtspunkte** aus OpenStreetMap (Overpass, bis 40 km), Open-Meteo-15-Min-Sonnenscheindauer. Bewertet wird die Sonne **bei deiner Ankunft** (geschätzte Fahrzeit) für 90 Min. Eine **Nebelobergrenze** wird aus dem Höhenprofil (Feuchte der Druckflächen 1000–700 hPa) geschätzt: Gipfel darüber gelten als sonnig, auch wenn das Modell den Hochnebel zu grob auflöst (z. B. Uto Kulm von Friesenberg aus). Glättung gegen Ausreisser, gewählt wird der **nächste** sonnige Ort (Gipfel bevorzugt), dazu Alternativen. Scheint die Sonne schon, heisst es «Hier und jetzt». Abends wird für morgen früh gesucht. Karte mit allen geprüften Punkten, Routenlink
+- [x] «Hier und jetzt»: Sonnenstreifen unter den Balken und Hinweis, ob und bis wann am Standort die Sonne scheint
 - [ ] Weg-Modus: Start und Dauer eingeben → «passt» / «nimm den Schirm»
 - [ ] Gespeicherte Orte (Zuhause, Büro, Schule)
 - [ ] Schnee und Eisregen unterscheiden

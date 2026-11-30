@@ -69,6 +69,20 @@ button { cursor: pointer; }
 .icon-btn.spin svg { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+.top-r { display: flex; align-items: center; gap: 10px; flex: none; }
+.temp { margin: 0; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.temp b { font: 800 26px/1 var(--display); letter-spacing: -.02em; }
+.temp small { font-size: 11px; color: var(--ink-2); margin-top: 3px; }
+
+/* Tabs */
+.tabs {
+  position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 5; display: flex; gap: 4px; padding: 4px; margin: 0 0 14px;
+  border-radius: 999px; background: var(--pane); border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(8, 14, 22, .08);
+}
+.tabs button { flex: 1; min-height: 42px; border: 0; border-radius: 999px; background: none; font-weight: 700; color: var(--ink-2); }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--sky); }
+.tabs button.has-sun::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--sun); vertical-align: 2px; }
+
 /* Fenster (Hero) */
 .window {
   position: relative; overflow: hidden; isolation: isolate;
@@ -96,6 +110,7 @@ body.wet .window::before {
 .status.err { color: var(--err); font-size: 26px; min-height: 0; }
 .sub { margin: 10px 0 0; color: var(--ink-2); min-height: 1.5em; }
 .sunline {
+  border: 0; text-align: left;
   display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 7px 14px 7px 10px;
   border-radius: 999px; background: var(--sky); color: var(--ink-2); font-size: 15px;
 }
@@ -133,7 +148,7 @@ body.wet .window::before {
 .error button { border: 1px solid currentColor; background: none; border-radius: 999px; min-height: 40px; padding: 0 14px; color: inherit; flex: none; }
 
 /* Abschnitte */
-section.block { margin-top: 28px; }
+[role="tabpanel"] h2:first-child { margin-top: 6px; }
 h2 { font: 800 24px/1.15 var(--display); letter-spacing: -.015em; margin: 0 0 6px; }
 .lead { margin: 0 0 14px; color: var(--ink-2); max-width: 60ch; }
 .btn {
@@ -162,9 +177,27 @@ h2 { font: 800 24px/1.15 var(--display); letter-spacing: -.015em; margin: 0 0 6p
   border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 14px; background: var(--sky);
 }
 .links a.primary { background: var(--ink); color: var(--sky); border-color: var(--ink); }
-.map { display: block; width: 100%; height: 300px; background: var(--sky); border-top: 1px solid var(--line); }
+.mapwrap { position: relative; border-top: 1px solid var(--line); }
+.map { display: block; width: 100%; height: 320px; background: var(--sky); touch-action: none; cursor: grab; }
+.map:active { cursor: grabbing; }
+.map.tall { height: min(62vh, 460px); }
+.mapctl { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.mapctl button {
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--pane); color: var(--ink); font: 700 20px/1 var(--body); box-shadow: 0 2px 8px rgba(8, 14, 22, .15);
+}
+.map-hint { margin: 4px 18px 0; font-size: 12px; color: var(--ink-2); }
+.more {
+  display: flex; width: 100%; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; text-align: left;
+  border-radius: var(--r-md); border: 1px solid var(--sun); background: var(--sun-soft); color: var(--ink); font-size: 15px;
+}
+.more b { color: var(--sun-ink); }
+.radarcard { background: var(--pane); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.radarcard .mapwrap { border-top: 0; }
 .map-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 18px 0; font-size: 12px; color: var(--ink-2); }
 .map-legend span.tri::before { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--ink-2); }
+.map-legend span.big::before { width: 14px; height: 14px; vertical-align: -3px; }
+.map-legend span.small::before { width: 6px; height: 6px; vertical-align: 1px; }
 .map-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: var(--c); }
 .alts { padding: 12px 10px 12px; }
 .alts p { margin: 0 8px 6px; font-size: 13px; color: var(--ink-2); }
@@ -181,15 +214,6 @@ h2 { font: 800 24px/1.15 var(--display); letter-spacing: -.015em; margin: 0 0 6p
 .sun-status { margin: 12px 0 0; color: var(--ink-2); }
 
 /* Radar */
-details.radar { margin-top: 28px; background: var(--pane); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
-details.radar summary {
-  list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 16px 18px; min-height: 56px; cursor: pointer; font: 800 20px/1.2 var(--display);
-}
-details.radar summary::-webkit-details-marker { display: none; }
-details.radar summary::after { content: "+"; font: 400 26px/1 var(--body); color: var(--ink-2); }
-details.radar[open] summary::after { content: "–"; }
-#radar { display: block; width: 100%; height: 280px; background: var(--sky); border-top: 1px solid var(--line); }
 .radar-bar { display: flex; align-items: center; gap: 10px; padding: 10px 18px 14px; font-size: 13px; color: var(--ink-2); }
 .radar-bar .track { flex: 1; height: 4px; border-radius: 2px; background: var(--sky); position: relative; overflow: hidden; }
 .radar-bar .track i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--rain); }
@@ -238,35 +262,46 @@ dialog.sheet[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
       <span id="locLabel">Ort wählen</span>
     </button>
-    <button id="btnRefresh" class="icon-btn" type="button" aria-label="Prognose aktualisieren">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
-    </button>
+    <div class="top-r">
+      <p id="temp" class="temp tabnum" hidden><b id="tempNow"></b><small id="tempFeel"></small></p>
+      <button id="btnRefresh" class="icon-btn" type="button" aria-label="Prognose aktualisieren">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+      </button>
+    </div>
   </div>
 
-  <div class="window">
-    <h1 id="status" class="status" aria-live="polite">Lade Prognose …</h1>
-    <p id="sub" class="sub"></p>
-    <p id="sunNow" class="sunline" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="sunNowText"></span></p>
-    <div id="gauge" class="gauge" role="img" aria-label="Niederschlag in 15-Minuten-Schritten für die nächsten 2 Stunden"></div>
-    <div class="meta">
-      <p id="stand" class="stand tabnum"></p>
-      <div class="thr">
-        <span id="thrLabel">Trocken unter</span>
-        <div class="seg" role="group" aria-labelledby="thrLabel" id="thr">
-          <button type="button" data-v="0.1">0.1</button>
-          <button type="button" data-v="0.2">0.2</button>
-          <button type="button" data-v="0.5">0.5</button>
-          <button type="button" data-v="1">1 mm</button>
+  <div class="tabs" role="tablist" aria-label="Ansicht">
+    <button type="button" role="tab" id="tab-trocken" aria-controls="p-trocken" data-tab="trocken">Trocken</button>
+    <button type="button" role="tab" id="tab-sonne" aria-controls="p-sonne" data-tab="sonne">Sonne</button>
+    <button type="button" role="tab" id="tab-radar" aria-controls="p-radar" data-tab="radar">Radar</button>
+  </div>
+
+  <section id="p-trocken" role="tabpanel" aria-labelledby="tab-trocken">
+    <div class="window">
+      <h1 id="status" class="status" aria-live="polite">Lade Prognose …</h1>
+      <p id="sub" class="sub"></p>
+      <button id="sunNow" class="sunline" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="sunNowText"></span></button>
+      <div id="gauge" class="gauge" role="img" aria-label="Niederschlag in 15-Minuten-Schritten für die nächsten 2 Stunden"></div>
+      <div class="meta">
+        <p id="stand" class="stand tabnum"></p>
+        <div class="thr">
+          <span id="thrLabel">Trocken unter</span>
+          <div class="seg" role="group" aria-labelledby="thrLabel" id="thr">
+            <button type="button" data-v="0.1">0.1</button>
+            <button type="button" data-v="0.2">0.2</button>
+            <button type="button" data-v="0.5">0.5</button>
+            <button type="button" data-v="1">1 mm</button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-  <div id="error" class="error" role="alert" hidden>
-    <span id="errorText"></span>
-    <button id="btnRetry" type="button">Erneut laden</button>
-  </div>
+    <div id="error" class="error" role="alert" hidden>
+      <span id="errorText"></span>
+      <button id="btnRetry" type="button">Erneut laden</button>
+    </div>
+  </section>
 
-  <section class="block" aria-labelledby="sunTitle">
+  <section id="p-sonne" role="tabpanel" aria-labelledby="tab-sonne" hidden>
     <h2 id="sunTitle">Sonne in der Nähe</h2>
     <p class="lead">Findet den nächsten Ort, an dem die Sonne scheint, wenn du dort ankommst: vom Hausberg um die Ecke bis 70 km weit. Gipfel über der Nebelgrenze werden bevorzugt.</p>
     <button id="btnSunny" class="btn sun" type="button">Sonne suchen</button>
@@ -279,28 +314,46 @@ dialog.sheet[open] { animation: up .28s cubic-bezier(.2, .8, .2, 1); }
         <div id="sunMeter" class="sunmeter" aria-hidden="true"></div>
         <div class="sunmeter-legend"><span id="meterFrom"></span><span id="meterTo"></span></div>
         <p id="sunWhy" class="sun-why"></p>
+        <button id="sunMore" class="more" type="button" hidden></button>
         <div id="sunLinks" class="links"></div>
       </div>
-      <canvas id="sunMap" class="map" aria-label="Karte der geprüften Orte rund um deinen Standort"></canvas>
+      <div class="mapwrap">
+        <canvas id="sunMap" class="map" aria-label="Karte der geprüften Orte rund um deinen Standort. Zoomen mit zwei Fingern, Mausrad oder den Knöpfen."></canvas>
+        <div class="mapctl" data-map="sun">
+          <button type="button" data-z="1" aria-label="Hineinzoomen">+</button>
+          <button type="button" data-z="-1" aria-label="Herauszoomen">−</button>
+          <button type="button" data-z="0" aria-label="Karte zurücksetzen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+        </div>
+      </div>
       <div class="map-legend">
-        <span style="--c: var(--sun)">viel Sonne</span>
-        <span style="--c: #a7b0bb">bewölkt</span>
+        <span class="big" style="--c: var(--sun)">viel Sonne</span>
+        <span class="small" style="--c: #a7b0bb">wenig Sonne</span>
         <span style="--c: var(--rain)">Regen</span>
         <span class="tri">Gipfel</span>
       </div>
+      <p class="map-hint">Je grösser der Punkt, desto mehr Sonne. Tippe auf einen Punkt für Details.</p>
       <div id="alts" class="alts" hidden></div>
-      <p class="attr">Karte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, © <a href="https://carto.com/attributions">CARTO</a></p>
+      <p class="attr" id="sunAttr"></p>
     </div>
   </section>
 
-  <details id="radarBox" class="radar">
-    <summary>Regenradar</summary>
-    <canvas id="radar" aria-label="Niederschlagsradar der letzten 2 Stunden mit Kurzfristprognose"></canvas>
-    <div class="radar-bar"><span id="radarTime" class="tabnum">–</span><div class="track"><i id="radarPos"></i></div><span id="radarKind"></span></div>
-  </details>
+  <section id="p-radar" role="tabpanel" aria-labelledby="tab-radar" hidden>
+    <div class="radarcard">
+      <div class="mapwrap">
+        <canvas id="radar" class="map tall" aria-label="Niederschlagsradar der letzten 2 Stunden. Zoomen mit zwei Fingern, Mausrad oder den Knöpfen."></canvas>
+        <div class="mapctl" data-map="radar">
+          <button type="button" data-z="1" aria-label="Hineinzoomen">+</button>
+          <button type="button" data-z="-1" aria-label="Herauszoomen">−</button>
+          <button type="button" data-z="0" aria-label="Karte zurücksetzen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+        </div>
+      </div>
+      <div class="radar-bar"><span id="radarTime" class="tabnum">–</span><div class="track"><i id="radarPos"></i></div><span id="radarKind"></span></div>
+      <p class="attr" id="radarAttr"></p>
+    </div>
+  </section>
 
   <footer>
-    Prognose: <a href="https://open-meteo.com/">Open-Meteo</a>. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>. Ortsnamen: <a href="https://nominatim.openstreetmap.org/">Nominatim</a>.<br>
+    Prognose: <a href="https://open-meteo.com/">Open-Meteo</a>. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>. Ortsnamen: <a href="https://nominatim.openstreetmap.org/">Nominatim</a>, Gipfel: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.<br>
     Deine Einstellungen bleiben auf diesem Gerät (localStorage).
   </footer>
   <noscript><p class="error">Diese App braucht JavaScript.</p></noscript>
@@ -467,16 +520,26 @@ function sunNowText(s) {
   const i = s.findIndex(sunny);
   if (i > 0) return { on: false, t: `Gerade keine Sonne hier, ab etwa ${fmt(s[i].start)}.` };
   if (s[0].day === 0) return null;
-  return { on: false, t: 'Hier gerade keine Sonne. Unten findest du, wo sie scheint.' };
+  return { on: false, t: 'Hier gerade keine Sonne. Tippe, um zu sehen, wo sie scheint.' };
 }
 function levelFor(mm) { return mm <= 0 ? 0 : Math.max(.08, Math.min(1, Math.log1p(mm * 4) / Math.log1p(16))); }
 
+function renderTemp() {
+  const el = $('temp');
+  if (!state.temp) { el.hidden = true; return; }
+  el.hidden = false;
+  $('tempNow').textContent = `${Math.round(state.temp.t)}°`;
+  $('tempFeel').textContent = state.temp.feel != null ? `gefühlt ${Math.round(state.temp.feel)}°` : '';
+  el.title = `Temperatur jetzt ${numCH(state.temp.t)} °C`;
+}
 function render() {
+  renderTemp();
   const k = klartext(state.slots);
   const sn = sunNowText(state.slots);
   document.body.className = k.cls + (sn && sn.on && k.cls === 'dry' ? ' sunny' : '');
   $('sunNow').hidden = !sn;
   if (sn) { $('sunNowText').textContent = sn.t; $('sunNow').className = 'sunline' + (sn.on ? ' on' : ''); }
+  $('tab-sonne').classList.toggle('has-sun', !!(sn && sn.on));
   $('status').textContent = k.t;
   $('status').className = 'status' + (k.cls === 'err' ? ' err' : '');
   $('sub').textContent = k.sub || '';
@@ -526,11 +589,13 @@ async function fetchForecast() {
     if (state.demo) {
       tf = timeFormatter();
       state.slots = demoSlots();
+      state.temp = { t: 3.4, feel: 0.6 };
     } else {
       const u = new URL(API_FORECAST);
       u.searchParams.set('latitude', state.lat.toFixed(4));
       u.searchParams.set('longitude', state.lon.toFixed(4));
       u.searchParams.set('minutely_15', 'precipitation,sunshine_duration,is_day');
+      u.searchParams.set('current', 'temperature_2m,apparent_temperature');
       u.searchParams.set('timeformat', 'unixtime');
       u.searchParams.set('timezone', 'auto');
       u.searchParams.set('forecast_days', '2');
@@ -540,13 +605,15 @@ async function fetchForecast() {
       const j = await r.json();
       state.tz = j.timezone || null;
       state.elev = j.elevation;
+      const cur = j.current || {};
+      state.temp = cur.temperature_2m != null ? { t: cur.temperature_2m, feel: cur.apparent_temperature } : null;
       tf = timeFormatter(state.tz);
       state.slots = slotsFromJson(j);
-      localStorage.setItem(LS.cache, JSON.stringify({ lat: state.lat, lon: state.lon, tz: state.tz, slots: state.slots, ts: Date.now() }));
+      localStorage.setItem(LS.cache, JSON.stringify({ lat: state.lat, lon: state.lon, tz: state.tz, slots: state.slots, temp: state.temp, ts: Date.now() }));
     }
     render();
     $('stand').textContent = `Stand ${fmt(nowSec())}`;
-    if ($('radarBox').open) startRadar();
+    if (activeTab === 'radar') startRadar();
   } catch (e) {
     if (!state.slots.length) { $('status').textContent = 'Keine Prognose.'; $('status').className = 'status err'; }
     $('errorText').textContent = 'Die Prognose konnte nicht geladen werden. Prüfe deine Internetverbindung.';
@@ -558,7 +625,7 @@ function tryRenderCache() {
     const c = JSON.parse(localStorage.getItem(LS.cache));
     if (c && c.slots && c.slots.length && Date.now() - c.ts < 15 * 60 * 1000 &&
         Math.abs(c.lat - state.lat) < 0.01 && Math.abs(c.lon - state.lon) < 0.01) {
-      state.tz = c.tz; tf = timeFormatter(c.tz);
+      state.tz = c.tz; tf = timeFormatter(c.tz); state.temp = c.temp || null;
       const now = nowSec();
       state.slots = c.slots.filter(s => s.end > now);
       if (!state.slots.length) return;
@@ -791,7 +858,7 @@ async function fetchPoints(pts) {
     const u = new URL(API_FORECAST);
     u.searchParams.set('latitude', c.map(p => p.lat.toFixed(3)).join(','));
     u.searchParams.set('longitude', c.map(p => p.lon.toFixed(3)).join(','));
-    u.searchParams.set('minutely_15', full ? 'precipitation,sunshine_duration,is_day' : 'precipitation');
+    u.searchParams.set('minutely_15', full ? 'precipitation,sunshine_duration,is_day,temperature_2m' : 'precipitation');
     u.searchParams.set('hourly', 'sunshine_duration,cloud_cover_low,cloud_cover_mid,cloud_cover_high,is_day');
     u.searchParams.set('timeformat', 'unixtime');
     u.searchParams.set('forecast_days', '2');
@@ -859,10 +926,11 @@ function evaluate(loc, arrive, stayMin, clear) {
     sun += ps; rain += pr;
     parts.push(pr >= 0.1 ? 'wet' : (ps >= SLOT * 0.5 ? 'on' : ''));
   }
+  const tm = windowAvg(m.time || [], m.temperature_2m || [], SLOT, a, b);
   return {
     sunMin: Math.min(stayMin, sun / 60),
     frac: Math.min(1, sun / (stayMin * 60)),
-    rain, boosted, parts,
+    rain, boosted, parts, temp: tm,
     low: windowAvg(h.time || [], h.cloud_cover_low || [], 3600, a, b)
   };
 }
@@ -939,8 +1007,11 @@ function rankSunny(pts, data, fog) {
   const alts = [];
   if (pick) {
     const pool = list.filter(c => c !== pick && c.dry && c.frac >= 0.4).sort((a, b) => b.utility - a.utility);
-    const best = pool[0];
-    if (best && best.frac - pick.frac >= 0.2) { best.tag = 'mehr Sonne'; alts.push(best); }
+    // «Mehr Sonne»: wenn das gewählte Ziel (auch hier) nicht volle Sonne hat
+    const need = pick.d === 0 ? 10 : 15;
+    const score = c => c.robust * SUN.stay - 0.45 * c.travel + (c.peak ? SUN.peakBonus : 0);
+    const more = pick.frac < 0.99 ? list.filter(c => c !== pick && c.dry && c.sunMin >= pick.sunMin + need).sort((a, b) => score(b) - score(a))[0] : null;
+    if (more) { more.tag = 'mehr Sonne'; alts.push(more); }
     const bestPeak = pool.find(c => c.peak && c.sunny);
     if (bestPeak && !alts.includes(bestPeak) && !pick.peak) alts.push(bestPeak);
     for (const c of pool) {
@@ -950,7 +1021,7 @@ function rankSunny(pts, data, fog) {
       if (taken.every(o => o.d === 0 || c.d === 0 || angleDiff(o.brg, c.brg) >= 45 || Math.abs(o.d - c.d) >= 25)) alts.push(c);
     }
   }
-  return { mode, kind, pick, alts, list, hereUntil,
+  return { mode, kind, pick, alts, list, hereUntil, moreIdx: alts.findIndex(c => c.tag === 'mehr Sonne'),
            origin: { lat: pts[0].lat, lon: pts[0].lon, elev: origin.elevation, low: here ? here.low : null, fogTop: fogAt(fog, t0) }, t0 };
 }
 
@@ -970,7 +1041,7 @@ async function nameFor(c) {
 }
 
 let sunResult = null, sunSelected = null;
-function resetSunny() { sunResult = null; $('sunBox').hidden = true; $('sunStatus').textContent = ''; }
+function resetSunny() { sunResult = null; sunTip = null; $('sunBox').hidden = true; $('sunStatus').textContent = ''; }
 function readSunnyCache(lat, lon) {
   try {
     const c = JSON.parse(localStorage.getItem(LS.sunny));
@@ -1007,7 +1078,8 @@ async function findSunny() {
     }
     if (res.pick && res.pick.d === 0) res.pick.place = { name: state.name || 'Hier', lat: lat0, lon: lon0 };
     // Liste für die Karte schlank speichern
-    res.list = res.list.map(c => ({ lat: c.lat, lon: c.lon, frac: c.frac, dry: c.dry, d: c.d, peak: !!c.peak }));
+    res.list = res.list.map(c => ({ lat: c.lat, lon: c.lon, frac: c.frac, dry: c.dry, d: c.d, peak: !!c.peak,
+      name: c.peak ? c.peak.name : null, sunMin: Math.round(c.sunMin), travel: c.travel, temp: c.temp != null ? Math.round(c.temp) : null }));
     sunResult = res;
     showSunny(res.pick);
     localStorage.setItem(LS.sunny, JSON.stringify({ res, ts: Date.now(), demo: state.demo }));
@@ -1068,6 +1140,12 @@ function showSunny(sel) {
         bits.push(`Liegt auf ${intCH(sel.elev)} m ü. M.${fog ? ', vermutlich über dem Nebel.' : ''}`);
       }
     }
+    if (sel.temp != null) {
+      const h0 = res.list && res.list[0] && res.list[0].temp;
+      bits.push(sel.d > 0 && h0 != null && sel.temp - h0 >= 2
+        ? `Dort ca. ${Math.round(sel.temp)} °C, ${Math.round(sel.temp - h0)} Grad wärmer als bei dir.`
+        : `Temperatur ca. ${Math.round(sel.temp)} °C.`);
+    }
     if (sel.rain >= 0.1) bits.push(`Etwas Niederschlag möglich (${numCH(sel.rain)} mm).`);
     why.textContent = bits.join(' ');
     if (sel.d > 0 && sel.place) {
@@ -1083,6 +1161,19 @@ function showSunny(sel) {
       else add(`geo:${la},${lo}?q=${la},${lo}(${encodeURIComponent(nm)})`, 'Karten-App');
       add(`https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=13/${la}/${lo}`, 'OpenStreetMap');
     }
+  }
+  // Mehr-Sonne-Option
+  const mb = $('sunMore');
+  const more = res.moreIdx >= 0 ? res.alts[res.moreIdx] : null;
+  mb.hidden = !(more && sel === res.pick);
+  if (!mb.hidden) {
+    const mn = more.place ? more.place.name : 'Ort wird gesucht …';
+    mb.innerHTML = '';
+    const t = document.createElement('span');
+    const b = document.createElement('b'); b.textContent = 'Mehr Sonne: ';
+    t.append(b, `${mn}, ${Math.round(more.sunMin)} statt ${Math.round(res.pick.sunMin)} Minuten. ${more.d < 10 ? numCH(more.d) : intCH(more.d)} km Richtung ${compass(more.brg)}, ca. ${more.travel} Min Fahrt.`);
+    mb.appendChild(t);
+    mb.onclick = () => showSunny(more);
   }
   renderAlts();
   drawSunMap();
@@ -1112,20 +1203,19 @@ function renderAlts() {
   });
 }
 
-/* ---------- Karten (Sonne + Radar) ---------- */
-const tileCache = new Map();
-function loadImg(src) {
-  if (tileCache.has(src)) return tileCache.get(src);
-  const p = new Promise(res => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => res(img);
-    img.onerror = () => res(null);
-    img.src = src;
-  });
-  tileCache.set(src, p);
-  return p;
-}
+/* ---------- Karten (Sonne + Radar) ----------
+   Eigene kleine Kachelkarte (kein Leaflet nötig): ziehen, Pinch-Zoom, Mausrad, Doppeltipp, +/−.
+   Grundkarte: CARTO mit kostenlosem Key (carto.com/basemaps/apikey), sonst OpenStreetMap.
+   Key setzen: unten bei CARTO_KEY eintragen oder einmalig die App mit ?cartokey=DEIN_KEY öffnen
+   (wird dann auf dem Gerät gespeichert; ?cartokey= ohne Wert löscht ihn wieder). */
+const CARTO_KEY_DEFAULT = '';
+(() => {
+  const k = params.get('cartokey');
+  if (k === null) return;
+  try { if (k) localStorage.setItem('tf.cartokey', k); else localStorage.removeItem('tf.cartokey'); } catch (e) { /* egal */ }
+})();
+const CARTO_KEY = (() => { try { return localStorage.getItem('tf.cartokey') || CARTO_KEY_DEFAULT; } catch (e) { return CARTO_KEY_DEFAULT; } })();
+
 function mixHex(a, b, t) {
   const p = h => { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
   try {
@@ -1134,147 +1224,327 @@ function mixHex(a, b, t) {
   } catch (e) { return t > .5 ? b : a; }
 }
 function projectPx(lat, lon, z) {
-  const n = 256 * 2 ** z, s = Math.sin(lat * DEG);
+  const n = 256 * 2 ** z, s = Math.sin(Math.max(-85, Math.min(85, lat)) * DEG);
   return { x: (lon + 180) / 360 * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n };
 }
-function setupCanvas(cv) {
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = cv.clientWidth || 360, h = cv.clientHeight || 280;
-  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  const ctx = cv.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, w, h, dpr };
+function unprojectPx(x, y, z) {
+  const n = 256 * 2 ** z;
+  return { lon: x / n * 360 - 180, lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) / DEG };
 }
-function baseTileUrl(z, x, y, dpr) {
-  const style = prefersDark() ? 'dark_all' : 'light_all';
-  return `https://${'abcd'[(x + y) % 4]}.basemaps.cartocdn.com/${style}/${z}/${x}/${y}${dpr > 1 ? '@2x' : ''}.png`;
+function baseLayer() {
+  const dark = prefersDark();
+  if (CARTO_KEY) return {
+    url: (z, x, y, r) => `https://basemaps.cartocdn.com/rastertiles/${dark ? 'dark_all' : 'light_all'}/${z}/${x}/${y}${r}.png?key=${encodeURIComponent(CARTO_KEY)}`,
+    max: 19, alpha: dark ? .9 : .85, retina: true
+  };
+  return {
+    url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+    max: 19, alpha: dark ? .8 : .75,
+    filter: dark ? 'invert(1) hue-rotate(180deg) brightness(.8) contrast(.85) saturate(.4)' : 'saturate(.45) contrast(.95)'
+  };
 }
-function tilesFor(c, z, w, h) {
-  const max = 2 ** z, out = [];
-  const x0 = Math.floor((c.x - w / 2) / 256), x1 = Math.floor((c.x + w / 2) / 256);
-  const y0 = Math.floor((c.y - h / 2) / 256), y1 = Math.floor((c.y + h / 2) / 256);
-  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-    if (ty < 0 || ty >= max) continue;
-    out.push({ tx: ((tx % max) + max) % max, ty, dx: tx * 256 - c.x + w / 2, dy: ty * 256 - c.y + h / 2 });
+function attribution(extra) {
+  return 'Karte © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende' +
+    (CARTO_KEY ? ', © <a href="https://carto.com/attributions">CARTO</a>' : '') + (extra || '');
+}
+
+class TileMap {
+  constructor(canvas, opts) {
+    this.cv = canvas; this.opts = opts;
+    this.minZ = opts.minZoom || 4; this.maxZ = opts.maxZoom || 15;
+    this.layers = [baseLayer()]; this.draws = []; this.cache = new Map(); this.ptrs = new Map();
+    this.setView(opts.lat, opts.lon, opts.zoom, true);
+    this.lastTap = 0;
+    const c = canvas;
+    c.addEventListener('pointerdown', e => this.down(e));
+    c.addEventListener('pointermove', e => this.move(e));
+    c.addEventListener('pointerup', e => this.up(e, false));
+    c.addEventListener('pointercancel', e => this.up(e, true));
+    c.addEventListener('wheel', e => {
+      e.preventDefault();
+      this.zoomAround(this.pt(e), this.z - e.deltaY * (e.deltaMode ? 0.05 : 0.0022));
+    }, { passive: false });
+    c.addEventListener('dblclick', e => { e.preventDefault(); this.zoomAround(this.pt(e), this.z + 1); });
+    this.resize();
   }
-  return out;
+  setView(lat, lon, z, home) {
+    this.lat = lat; this.lon = lon; this.z = z;
+    if (home) { this.home = { lat, lon, z }; this.z0 = z; }
+    this.request();
+  }
+  resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.w = this.cv.clientWidth || 360; this.h = this.cv.clientHeight || 320; this.dpr = dpr;
+    this.cv.width = Math.round(this.w * dpr); this.cv.height = Math.round(this.h * dpr);
+    this.request();
+  }
+  pt(e) { const r = this.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  center(z = this.z) { return projectPx(this.lat, this.lon, z); }
+  toScreen(lat, lon) { const c = this.center(), p = projectPx(lat, lon, this.z); return { x: p.x - c.x + this.w / 2, y: p.y - c.y + this.h / 2 }; }
+  setCenterPx(x, y) { const ll = unprojectPx(x, y, this.z); this.lat = Math.max(-84, Math.min(84, ll.lat)); this.lon = ((ll.lon + 540) % 360) - 180; }
+  panBy(dx, dy) { const c = this.center(); this.setCenterPx(c.x - dx, c.y - dy); this.request(); }
+  zoomAround(p, nz) {
+    nz = Math.max(this.minZ, Math.min(this.maxZ, nz));
+    const c = this.center();
+    const wx = c.x + p.x - this.w / 2, wy = c.y + p.y - this.h / 2, f = 2 ** (nz - this.z);
+    this.z = nz;
+    this.setCenterPx(wx * f - (p.x - this.w / 2), wy * f - (p.y - this.h / 2));
+    this.request();
+  }
+  zoomBy(d) { this.zoomAround({ x: this.w / 2, y: this.h / 2 }, Math.round(this.z * 2) / 2 + d); }
+  reset() { this.setView(this.home.lat, this.home.lon, this.home.z); }
+  down(e) {
+    try { this.cv.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+    this.ptrs.set(e.pointerId, this.pt(e));
+    if (this.ptrs.size === 1) { this.moved = false; this.startPt = this.pt(e); }
+    else this.moved = true;
+  }
+  move(e) {
+    if (!this.ptrs.has(e.pointerId)) return;
+    const p = this.pt(e);
+    if (this.ptrs.size === 1) {
+      const prev = this.ptrs.get(e.pointerId);
+      if (Math.hypot(p.x - this.startPt.x, p.y - this.startPt.y) > 5) this.moved = true;
+      if (this.moved) this.panBy(p.x - prev.x, p.y - prev.y);
+    } else {
+      const ids = [...this.ptrs.keys()].slice(0, 2);
+      if (ids.includes(e.pointerId)) {
+        const o = ids.map(id => this.ptrs.get(id));
+        const n = ids.map(id => id === e.pointerId ? p : this.ptrs.get(id));
+        const dO = Math.hypot(o[0].x - o[1].x, o[0].y - o[1].y), dN = Math.hypot(n[0].x - n[1].x, n[0].y - n[1].y);
+        const mO = { x: (o[0].x + o[1].x) / 2, y: (o[0].y + o[1].y) / 2 }, mN = { x: (n[0].x + n[1].x) / 2, y: (n[0].y + n[1].y) / 2 };
+        this.panBy(mN.x - mO.x, mN.y - mO.y);
+        if (dO > 10 && dN > 10) this.zoomAround(mN, this.z + Math.log2(dN / dO));
+      }
+    }
+    this.ptrs.set(e.pointerId, p);
+  }
+  up(e, cancel) {
+    const single = this.ptrs.size === 1;
+    this.ptrs.delete(e.pointerId);
+    if (cancel || !single || this.moved) return;
+    const p = this.pt(e), now = Date.now();
+    if (e.pointerType !== 'mouse' && now - this.lastTap < 320 && this.lastPt && Math.hypot(p.x - this.lastPt.x, p.y - this.lastPt.y) < 30) {
+      this.lastTap = 0; this.zoomAround(p, this.z + 1); return;     // Doppeltipp
+    }
+    this.lastTap = now; this.lastPt = p;
+    if (this.opts.onTap) this.opts.onTap(p);
+  }
+  request() {
+    if (this.pending) return;
+    this.pending = true;
+    requestAnimationFrame(() => { this.pending = false; this.draw(); });
+  }
+  tile(url) {
+    let t = this.cache.get(url);
+    if (t) return t;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    t = { img, ok: false };
+    img.onload = () => { t.ok = true; this.request(); };
+    img.onerror = () => { t.err = true; };
+    img.src = url;
+    this.cache.set(url, t);
+    if (this.cache.size > 600) this.cache.delete(this.cache.keys().next().value);
+    return t;
+  }
+  visible(L) {
+    const lz = Math.max(0, Math.min(L.max, Math.round(this.z)));
+    const s = 2 ** (this.z - lz), c = projectPx(this.lat, this.lon, lz), max = 2 ** lz;
+    const x0 = Math.floor((c.x - this.w / 2 / s) / 256), x1 = Math.floor((c.x + this.w / 2 / s) / 256);
+    const y0 = Math.floor((c.y - this.h / 2 / s) / 256), y1 = Math.floor((c.y + this.h / 2 / s) / 256);
+    const r = L.retina && this.dpr > 1 ? '@2x' : '';
+    const out = [];
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+      if (ty < 0 || ty >= max) continue;
+      const wx = ((tx % max) + max) % max;
+      out.push({ lz, wx, ty, r, url: L.url(lz, wx, ty, r), dx: (tx * 256 - c.x) * s + this.w / 2, dy: (ty * 256 - c.y) * s + this.h / 2, size: 256 * s });
+    }
+    return out;
+  }
+  prefetch(L) { return this.visible(L).map(v => this.tile(v.url)); }
+  draw() {
+    const ctx = this.cv.getContext('2d');
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.fillStyle = cssVar('--sky');
+    ctx.fillRect(0, 0, this.w, this.h);
+    for (const L of this.layers) {
+      if (!L) continue;
+      ctx.globalAlpha = L.alpha == null ? 1 : L.alpha;
+      if (L.filter && 'filter' in ctx) ctx.filter = L.filter;
+      for (const v of this.visible(L)) {
+        const t = this.tile(v.url);
+        if (t.ok) { ctx.drawImage(t.img, v.dx, v.dy, v.size + .5, v.size + .5); continue; }
+        if (L.noParent || v.lz === 0) continue;
+        const pt = this.cache.get(L.url(v.lz - 1, v.wx >> 1, v.ty >> 1, v.r));   // gröbere Kachel als Platzhalter
+        if (pt && pt.ok) {
+          const half = pt.img.naturalWidth / 2;
+          ctx.drawImage(pt.img, (v.wx & 1) * half, (v.ty & 1) * half, half, half, v.dx, v.dy, v.size + .5, v.size + .5);
+        }
+      }
+      ctx.globalAlpha = 1;
+      if ('filter' in ctx) ctx.filter = 'none';
+    }
+    this.draws.forEach(fn => fn(ctx, this));
+  }
 }
-async function drawBase(ctx, c, z, w, h, dpr, alpha) {
-  ctx.fillStyle = cssVar('--sky');
-  ctx.fillRect(0, 0, w, h);
-  const tiles = tilesFor(c, z, w, h);
-  const imgs = await Promise.all(tiles.map(t => loadImg(baseTileUrl(z, t.tx, t.ty, dpr))));
-  ctx.globalAlpha = alpha;
-  tiles.forEach((t, i) => { if (imgs[i]) ctx.drawImage(imgs[i], t.dx, t.dy, 256, 256); });
-  ctx.globalAlpha = 1;
+document.querySelectorAll('.mapctl').forEach(box => box.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const m = box.dataset.map === 'sun' ? sunMap : radarMap;
+  if (!m) return;
+  const d = +b.dataset.z;
+  if (d === 0) m.reset(); else m.zoomBy(d);
+}));
+
+/* Sonnenkarte */
+let sunMap = null, sunTip = null;
+function fitZoom(lat, km, w, h) {
+  const kmPerPxAtZ0 = 40075 * Math.cos(lat * DEG) / 256;
+  return Math.max(5, Math.min(12, Math.floor(2 * Math.log2((Math.min(w, h) / 2 - 12) / km * kmPerPxAtZ0)) / 2));
 }
-let drawToken = 0;
-async function drawSunMap() {
+function drawSunMap() {
+  const res = sunResult;
+  if (!res || $('sunBox').hidden) return;
+  const cv = $('sunMap');
+  $('sunAttr').innerHTML = attribution();
+  if (!sunMap) {
+    sunMap = new TileMap(cv, { lat: res.origin.lat, lon: res.origin.lon, zoom: 8, onTap: tapSun });
+    sunMap.draws.push(drawSunOverlay);
+  }
+  if (sunMap.res !== res) {
+    sunMap.res = res; sunTip = null;
+    sunMap.layers[0] = baseLayer();
+    sunMap.resize();
+    const maxKm = Math.max(...res.list.map(k => k.d)) + 5;
+    sunMap.setView(res.origin.lat, res.origin.lon, fitZoom(res.origin.lat, maxKm, sunMap.w, sunMap.h), true);
+  }
+  sunMap.request();
+}
+function tapSun(p) {
   const res = sunResult;
   if (!res) return;
-  const token = ++drawToken;
-  const cv = $('sunMap');
-  const { ctx, w, h, dpr } = setupCanvas(cv);
-  const o = res.origin;
-  const maxKm = SUN.rings[SUN.rings.length - 1] + 6;
-  const kmPerPxAtZ0 = 40075 * Math.cos(o.lat * DEG) / 256;
-  const z = Math.max(5, Math.min(10, Math.floor(Math.log2((Math.min(w, h) / 2 - 10) / maxKm * kmPerPxAtZ0))));
-  const c = projectPx(o.lat, o.lon, z);
-  await drawBase(ctx, c, z, w, h, dpr, prefersDark() ? 0.9 : 0.75);
-  if (token !== drawToken) return;
-  const P = (lat, lon) => { const p = projectPx(lat, lon, z); return { x: p.x - c.x + w / 2, y: p.y - c.y + h / 2 }; };
+  let best = null, bd = 22;
+  res.list.forEach(k => { const q = sunMap.toScreen(k.lat, k.lon); const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = k; } });
+  if (!best) { sunTip = null; sunMap.request(); return; }
+  const same = c => c && Math.abs(c.lat - best.lat) < 1e-6 && Math.abs(c.lon - best.lon) < 1e-6;
+  const target = [res.pick, ...res.alts].find(same);
+  if (target && target !== sunSelected) { sunTip = null; showSunny(target); return; }
+  sunTip = best;
+  sunMap.request();
+}
+function drawSunOverlay(ctx, m) {
+  const res = sunResult;
+  if (!res) return;
   const sun = cssVar('--sun'), rain = cssVar('--rain'), ink = cssVar('--ink'), pane = cssVar('--pane');
-  res.list.forEach(k => {
-    const p = P(k.lat, k.lon);
+  const zs = Math.max(.7, Math.min(2.2, 2 ** ((m.z - m.z0) * .75)));
+  const pts = res.list.slice().sort((a, b) => (a.dry ? a.frac : -1) - (b.dry ? b.frac : -1));
+  pts.forEach(k => {
+    const p = m.toScreen(k.lat, k.lon);
+    if (p.x < -20 || p.y < -20 || p.x > m.w + 20 || p.y > m.h + 20) return;
+    // Grösse = Sonnenminuten: 2 px (keine Sonne) bis 9 px (volle Sonne), wächst beim Hineinzoomen
+    const r = (k.dry ? 2 + k.frac * 7 : 4) * zs;
     ctx.beginPath();
-    const r = 4 + k.frac * 3;
-    if (k.peak) { ctx.moveTo(p.x, p.y - r - 2); ctx.lineTo(p.x + r + 1, p.y + r); ctx.lineTo(p.x - r - 1, p.y + r); ctx.closePath(); }
+    if (k.peak) { ctx.moveTo(p.x, p.y - r * 1.25); ctx.lineTo(p.x + r * 1.1, p.y + r * .85); ctx.lineTo(p.x - r * 1.1, p.y + r * .85); ctx.closePath(); }
     else ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
     ctx.fillStyle = k.dry ? mixHex('#a7b0bb', sun, k.frac) : rain;
-    ctx.globalAlpha = 0.92;
+    ctx.globalAlpha = 0.85;
     ctx.fill();
     ctx.globalAlpha = 1;
+    if (k.peak) { ctx.lineWidth = 1.2; ctx.strokeStyle = pane; ctx.stroke(); }
   });
-  // Ausgangsort
-  const po = P(o.lat, o.lon);
-  ctx.beginPath(); ctx.arc(po.x, po.y, 7, 0, Math.PI * 2);
-  ctx.fillStyle = ink; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = pane; ctx.stroke();
-  // Auswahl
+  const label = (text, x, y) => {
+    ctx.font = '700 13px ' + getComputedStyle(document.body).fontFamily;
+    const tw = ctx.measureText(text).width;
+    let lx = x + 16, ly = y - 12;
+    if (lx + tw + 12 > m.w - 56) lx = x - 16 - tw - 12;
+    lx = Math.max(4, lx); ly = Math.max(4, Math.min(m.h - 28, ly));
+    ctx.fillStyle = pane; ctx.globalAlpha = .94;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(lx, ly, tw + 12, 24, 12); else ctx.rect(lx, ly, tw + 12, 24); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = ink; ctx.fillText(text, lx + 6, ly + 16.5);
+  };
+  const o = res.origin, po = m.toScreen(o.lat, o.lon);
   const sel = sunSelected;
   if (sel && sel.d > 0) {
-    const tgt = sel.place || sel;
-    const ps = P(tgt.lat, tgt.lon);
+    const tgt = sel.place || sel, ps = m.toScreen(tgt.lat, tgt.lon);
     ctx.setLineDash([5, 5]); ctx.lineWidth = 2; ctx.strokeStyle = ink;
     ctx.beginPath(); ctx.moveTo(po.x, po.y); ctx.lineTo(ps.x, ps.y); ctx.stroke(); ctx.setLineDash([]);
-    ctx.beginPath(); ctx.arc(ps.x, ps.y, 11, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(ps.x, ps.y, 12, 0, Math.PI * 2);
     ctx.fillStyle = sun; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = ink; ctx.stroke();
-    const label = sel.place ? sel.place.name : '';
-    if (label) {
-      ctx.font = '700 13px ' + getComputedStyle(document.body).fontFamily;
-      const tw = ctx.measureText(label).width;
-      let lx = ps.x + 16, ly = ps.y - 12;
-      if (lx + tw + 12 > w) lx = ps.x - 16 - tw - 12;
-      ly = Math.max(4, Math.min(h - 26, ly));
-      ctx.fillStyle = pane; ctx.globalAlpha = .92;
-      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, tw + 12, 24, 12) : ctx.rect(lx, ly, tw + 12, 24); ctx.fill();
-      ctx.globalAlpha = 1; ctx.fillStyle = ink; ctx.fillText(label, lx + 6, ly + 16.5);
-    }
+    if (sel.place) label(sel.place.name, ps.x, ps.y);
+  }
+  ctx.beginPath(); ctx.arc(po.x, po.y, 7, 0, Math.PI * 2);
+  ctx.fillStyle = ink; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = pane; ctx.stroke();
+  if (sunTip) {
+    const q = m.toScreen(sunTip.lat, sunTip.lon);
+    const km = sunTip.d < 10 ? numCH(sunTip.d) : intCH(sunTip.d);
+    const parts = [sunTip.name, sunTip.dry ? `${sunTip.sunMin} Min Sonne` : 'Regen', `${km} km`];
+    if (sunTip.temp != null) parts.push(`${sunTip.temp} °C`);
+    label(parts.filter(Boolean).join(', '), q.x, q.y);
   }
 }
 
 /* Radar */
-const radar = { frames: [], idx: 0, timer: null, nowcastFrom: 0 };
+let radarMap = null;
+const radar = { frames: [], idx: 0, timer: null, nowcastFrom: 0, layer: null, host: RADAR_HOST, ts: 0 };
 function stopRadar() { if (radar.timer) { clearInterval(radar.timer); radar.timer = null; } }
+function radarFrameUrl(f) { return (z, x, y) => `${radar.host}${f.path}/256/${z}/${x}/${y}/2/1_1.png`; }
+function showRadarFrame() {
+  const f = radar.frames[radar.idx];
+  if (!f || !radarMap) return;
+  radar.layer.url = radarFrameUrl(f);
+  radarMap.request();
+  const isCast = radar.idx >= radar.nowcastFrom;
+  $('radarTime').textContent = fmt(f.time);
+  $('radarKind').textContent = isCast ? 'Prognose' : 'gemessen';
+  const pos = $('radarPos');
+  pos.style.width = ((radar.idx + 1) / radar.frames.length * 100) + '%';
+  pos.className = isCast ? 'cast' : '';
+}
 async function startRadar() {
   stopRadar();
   const kind = $('radarKind');
+  $('radarAttr').innerHTML = attribution(', Radar: <a href="https://www.rainviewer.com/">RainViewer</a>');
+  const lat = state.lat != null ? state.lat : FALLBACK.lat, lon = state.lon != null ? state.lon : FALLBACK.lon;
+  if (!radarMap) {
+    radarMap = new TileMap($('radar'), { lat, lon, zoom: 7, minZoom: 3, maxZoom: 12 });
+    radar.layer = { url: () => '', max: 7, alpha: .8, noParent: true };   // RainViewer gratis: bis Zoom 7
+    radarMap.layers.push(radar.layer);
+    radarMap.draws.push((ctx, m) => {
+      const p = m.toScreen(radarMap.home.lat, radarMap.home.lon);
+      ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = cssVar('--ink'); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = cssVar('--pane'); ctx.stroke();
+    });
+  } else {
+    radarMap.resize();
+    const h = radarMap.home;
+    if (Math.abs(h.lat - lat) > 1e-4 || Math.abs(h.lon - lon) > 1e-4) radarMap.setView(lat, lon, 7, true);
+  }
   kind.textContent = 'lädt …';
   try {
-    const r = await fetch(API_RADAR);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    const past = ((j.radar && j.radar.past) || []).slice(-12);
-    const cast = ((j.radar && j.radar.nowcast) || []).slice(0, 6);
-    radar.frames = past.concat(cast);
-    radar.nowcastFrom = past.length;
+    if (Date.now() - radar.ts > 4 * 60 * 1000 || !radar.frames.length) {
+      const r = await fetch(API_RADAR);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      const past = ((j.radar && j.radar.past) || []).slice(-12);
+      const cast = ((j.radar && j.radar.nowcast) || []).slice(0, 6);
+      radar.frames = past.concat(cast);
+      radar.nowcastFrom = past.length;
+      radar.host = j.host || RADAR_HOST;
+      radar.ts = Date.now();
+    }
     if (!radar.frames.length) throw new Error('keine Bilder');
-    radar.host = j.host || RADAR_HOST;
-    const lat = state.lat != null ? state.lat : FALLBACK.lat, lon = state.lon != null ? state.lon : FALLBACK.lon;
-    const cv = $('radar');
-    const { ctx, w, h, dpr } = setupCanvas(cv);
-    const z = 6, c = projectPx(lat, lon, z);
-    // Grundkarte einmal zeichnen und merken
-    await drawBase(ctx, c, z, w, h, dpr, prefersDark() ? 0.9 : 0.8);
-    const baseCanvas = document.createElement('canvas');
-    baseCanvas.width = cv.width; baseCanvas.height = cv.height;
-    baseCanvas.getContext('2d').drawImage(cv, 0, 0);
-    const tiles = tilesFor(c, z, w, h);
-    // Alle Radarbilder vorladen
-    const frameImgs = await Promise.all(radar.frames.map(f => Promise.all(tiles.map(t => loadImg(`${radar.host}${f.path}/256/${z}/${t.tx}/${t.ty}/2/1_1.png`)))));
-    radar.idx = radar.nowcastFrom - 1 >= 0 ? radar.nowcastFrom - 1 : 0;
-    const draw = () => {
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(baseCanvas, 0, 0);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.globalAlpha = 0.85;
-      frameImgs[radar.idx].forEach((img, i) => { if (img) ctx.drawImage(img, tiles[i].dx, tiles[i].dy, 256, 256); });
-      ctx.globalAlpha = 1;
-      ctx.beginPath(); ctx.arc(w / 2, h / 2, 6, 0, Math.PI * 2);
-      ctx.fillStyle = cssVar('--ink'); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = cssVar('--pane'); ctx.stroke();
-      const f = radar.frames[radar.idx];
-      const isCast = radar.idx >= radar.nowcastFrom;
-      $('radarTime').textContent = fmt(f.time);
-      kind.textContent = isCast ? 'Prognose' : 'gemessen';
-      const pos = $('radarPos');
-      pos.style.width = ((radar.idx + 1) / radar.frames.length * 100) + '%';
-      pos.className = isCast ? 'cast' : '';
-    };
-    draw();
+    // Bilder für den sichtbaren Ausschnitt vorladen
+    radar.frames.forEach(f => radarMap.prefetch({ ...radar.layer, url: radarFrameUrl(f) }));
+    radar.idx = Math.max(0, radar.nowcastFrom - 1);
+    showRadarFrame();
+    if (activeTab !== 'radar') return;
     radar.timer = setInterval(() => {
       if (document.hidden) return;
+      radar.frames.forEach(f => radarMap.prefetch({ ...radar.layer, url: radarFrameUrl(f) }));
       radar.idx = (radar.idx + 1) % radar.frames.length;
-      draw();
-    }, 500);
+      showRadarFrame();
+    }, 600);
   } catch (e) {
     kind.textContent = 'Radar nicht erreichbar (api.rainviewer.com).';
   }
@@ -1297,7 +1567,8 @@ function demoPoints(pts) {
         time: times,
         precipitation: times.map((_, i) => west > 0.6 ? 0.3 + 0.2 * Math.sin(i) : 0),
         sunshine_duration: times.map((_, i) => Math.round(SLOT * Math.min(1, Math.max(0, f + 0.15 * Math.sin(i / 3))))),
-        is_day: times.map(() => 1)
+        is_day: times.map(() => 1),
+        temperature_2m: times.map(() => (p.peak && p.peak.ele > 760) || f > .5 ? 8.5 : 3)
       },
       hourly: {
         time: htimes,
@@ -1335,7 +1606,36 @@ $('btnGeo').addEventListener('click', () => tryGeo(true));
 $('btnRefresh').addEventListener('click', fetchForecast);
 $('btnRetry').addEventListener('click', fetchForecast);
 $('btnSunny').addEventListener('click', findSunny);
-$('radarBox').addEventListener('toggle', () => { if ($('radarBox').open) startRadar(); else stopRadar(); });
+/* Tabs */
+const TABS = ['trocken', 'sonne', 'radar'];
+let activeTab = null;
+function setTab(name, focus) {
+  if (!TABS.includes(name)) name = 'trocken';
+  if (name === activeTab) return;
+  activeTab = name;
+  TABS.forEach(t => {
+    const b = $('tab-' + t);
+    b.setAttribute('aria-selected', String(t === name));
+    b.tabIndex = t === name ? 0 : -1;
+    $('p-' + t).hidden = t !== name;
+  });
+  if (focus) $('tab-' + name).focus();
+  try { localStorage.setItem('tf.tab', name); } catch (e) { /* egal */ }
+  if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+  if (name === 'radar') startRadar(); else stopRadar();
+  if (name === 'sonne') { if (sunMap) { sunMap.resize(); } drawSunMap(); }
+}
+document.querySelectorAll('[role="tab"]').forEach(b => {
+  b.addEventListener('click', () => setTab(b.dataset.tab));
+  b.addEventListener('keydown', e => {
+    const k = TABS.indexOf(b.dataset.tab);
+    if (e.key === 'ArrowRight') setTab(TABS[(k + 1) % 3], true);
+    if (e.key === 'ArrowLeft') setTab(TABS[(k + 2) % 3], true);
+  });
+});
+window.addEventListener('hashchange', () => setTab(location.hash.slice(1)));
+$('sunNow').addEventListener('click', () => setTab('sonne'));
+setTab(location.hash.slice(1) || (() => { try { return localStorage.getItem('tf.tab'); } catch (e) { return null; } })() || 'trocken');
 
 function syncThr() {
   document.querySelectorAll('#thr button').forEach(b => b.setAttribute('aria-pressed', String(parseFloat(b.dataset.v) === state.threshold)));
@@ -1356,7 +1656,7 @@ countryEl.addEventListener('change', () => {
   if (/^\d{4,5}$/.test(v)) search(v);
 });
 let rz;
-window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawSunMap, 200); });
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (sunMap && activeTab === 'sonne') sunMap.resize(); if (radarMap && activeTab === 'radar') radarMap.resize(); }, 200); });
 
 /* ---------- Start ---------- */
 function boot() {
